@@ -1,0 +1,610 @@
+# ARMS - AI Pipeline
+
+**Document:** 11_AI_PIPELINE.md
+**Project:** Artefact Recovery Management System (ARMS)
+**Version:** 1.0
+**Status:** Approved
+
+---
+
+# 1. Purpose
+
+This document defines the Artificial Intelligence architecture of the ARMS platform.
+
+It establishes how AI models are integrated into the application, how data flows through the AI pipeline, how predictions are generated, validated, monitored, and continuously improved.
+
+The AI subsystem must be modular, versioned, explainable, and replaceable without affecting the core business application.
+
+---
+
+# 2. Objectives
+
+The AI platform should provide
+
+- Barcode Recognition
+- OCR
+- Garment Classification
+- Defect Detection
+- Defect Classification
+- Recovery Recommendation
+- Explainable Predictions
+- Human Review
+- Continuous Improvement
+
+---
+
+# 3. AI Architecture
+
+```
+Image Capture
+
+        │
+
+        ▼
+
+Image Validation
+
+        │
+
+        ▼
+
+Image Preprocessing
+
+        │
+
+        ▼
+
+Barcode Detection
+
+        │
+
+        ▼
+
+OCR
+
+        │
+
+        ▼
+
+Garment Classification
+
+        │
+
+        ▼
+
+Defect Detection
+
+        │
+
+        ▼
+
+Defect Classification
+
+        │
+
+        ▼
+
+Recovery Recommendation
+
+        │
+
+        ▼
+
+Human Verification
+
+        │
+
+        ▼
+
+Database Storage
+```
+
+Each stage is independent and replaceable.
+
+---
+
+# 4. AI Components
+
+The AI platform consists of
+
+- Barcode Engine
+- OCR Engine
+- Image Enhancement
+- Classification Engine
+- Detection Engine
+- Recommendation Engine
+- Explainability Engine
+- Model Registry
+
+---
+
+# 5. Image Acquisition
+
+Supported Sources
+
+- USB Camera
+- Mobile Camera
+- Industrial Camera
+- Uploaded Images
+
+Requirements
+
+- Minimum Resolution
+- Automatic Orientation
+- Blur Detection
+- Lighting Validation
+
+Poor-quality images should be rejected before inference.
+
+---
+
+# 6. Image Preprocessing
+
+Preprocessing may include
+
+- Resize
+- Crop
+- Denoise
+- Background Removal
+- Contrast Enhancement
+- Color Normalization
+- Perspective Correction
+
+These operations improve inference accuracy.
+
+---
+
+# 7. Barcode Detection Pipeline
+
+Responsibilities
+
+- Detect barcode location
+- Decode barcode
+- Validate checksum
+- Match garment records
+- Handle unreadable barcodes
+
+Fallback
+
+- Manual barcode entry
+- OCR label recognition
+
+---
+
+# 8. OCR Pipeline
+
+Purpose
+
+Extract readable text from garment labels.
+
+Possible Data
+
+- Brand
+- Size
+- Material
+- SKU
+- Care Instructions
+- Manufacturing Information
+
+Output
+
+```text
+Raw OCR
+
+↓
+
+Text Cleaning
+
+↓
+
+Normalization
+
+↓
+
+Validation
+
+↓
+
+Structured Data
+```
+
+Confidence scores should accompany extracted text.
+
+---
+
+# 9. Garment Classification
+
+Examples
+
+- Shirt
+- T-Shirt
+- Jeans
+- Jacket
+- Dress
+- Uniform
+
+Outputs
+
+- Category
+- Brand
+- Confidence
+- Model Version
+
+---
+
+# 10. Defect Detection
+
+The defect detection model identifies physical issues.
+
+Examples
+
+- Tear
+- Hole
+- Stain
+- Missing Button
+- Broken Zip
+- Color Fade
+- Loose Stitch
+- Print Damage
+- Fabric Distortion
+
+Each defect includes
+
+- Type
+- Bounding Box
+- Confidence
+- Severity
+
+---
+
+# 11. Defect Severity
+
+Severity Levels
+
+- None
+- Minor
+- Moderate
+- Major
+- Critical
+
+Severity influences recovery recommendations.
+
+---
+
+# 12. Recovery Recommendation Engine
+
+The recommendation engine combines
+
+- OCR Results
+- Defect Results
+- Business Rules
+- Inventory Rules
+
+Possible Outputs
+
+- Restock
+- Repair
+- Rewash
+- Repackage
+- Discount Sale
+- Recycle
+- Scrap
+
+Each recommendation includes an explanation.
+
+---
+
+# 13. Explainability
+
+Every prediction should provide
+
+- Confidence Score
+- Model Version
+- Prediction Timestamp
+- Supporting Defects
+- Decision Reason
+
+Predictions should be explainable to warehouse operators.
+
+---
+
+# 14. Human Review Workflow
+
+Low-confidence predictions require manual review.
+
+```
+AI Prediction
+
+↓
+
+Confidence Check
+
+↓
+
+Above Threshold
+
+↓
+
+Automatic Approval
+
+OR
+
+↓
+
+Below Threshold
+
+↓
+
+Human Inspection
+
+↓
+
+Final Decision
+```
+
+Human decisions override AI predictions.
+
+---
+
+# 15. Confidence Thresholds
+
+Example
+
+| Confidence | Action |
+|------------|--------|
+| ≥95% | Automatic Approval |
+| 80–94% | Manual Confirmation |
+| <80% | Full Manual Inspection |
+
+Thresholds should be configurable.
+
+---
+
+# 16. AI Model Registry
+
+Every deployed model records
+
+- Model Name
+- Version
+- Training Dataset
+- Accuracy
+- Precision
+- Recall
+- F1 Score
+- Deployment Date
+- Status
+
+Models should never be overwritten.
+
+---
+
+# 17. Model Versioning
+
+Example
+
+```
+defect_detector_v1.0
+
+defect_detector_v1.1
+
+defect_detector_v2.0
+```
+
+Inference records always store the model version used.
+
+---
+
+# 18. Inference Workflow
+
+```
+Receive Image
+
+↓
+
+Validate Image
+
+↓
+
+Preprocess
+
+↓
+
+Run OCR
+
+↓
+
+Run Detection
+
+↓
+
+Generate Recommendation
+
+↓
+
+Store Results
+
+↓
+
+Return Response
+```
+
+Inference should be asynchronous for long-running operations.
+
+---
+
+# 19. Background Processing
+
+Long-running AI tasks execute in worker queues.
+
+Examples
+
+- OCR
+- Image Enhancement
+- AI Inference
+- Batch Processing
+- Report Generation
+
+Queue failures should support retries.
+
+---
+
+# 20. Error Handling
+
+Examples
+
+- Image Corrupted
+- OCR Failed
+- Model Timeout
+- GPU Unavailable
+- Invalid Image Format
+
+Failures should return meaningful messages and allow retries where appropriate.
+
+---
+
+# 21. Model Performance Metrics
+
+Monitor
+
+- Accuracy
+- Precision
+- Recall
+- F1 Score
+- Average Inference Time
+- False Positives
+- False Negatives
+
+Metrics should be tracked over time.
+
+---
+
+# 22. Continuous Learning
+
+Human-reviewed outcomes should be captured as feedback.
+
+```
+AI Prediction
+
+↓
+
+Human Review
+
+↓
+
+Corrected Label
+
+↓
+
+Dataset Expansion
+
+↓
+
+Model Retraining
+
+↓
+
+New Model Version
+```
+
+Retraining should occur offline and follow an approval process before deployment.
+
+---
+
+# 23. Dataset Management
+
+Datasets should be versioned.
+
+Track
+
+- Source
+- Collection Date
+- Annotation Status
+- Label Quality
+- Dataset Version
+
+Original images must remain immutable.
+
+---
+
+# 24. Security
+
+Requirements
+
+- Validate uploaded files
+- Scan for malicious content
+- Restrict supported formats
+- Protect training datasets
+- Control access to models
+- Encrypt sensitive metadata where appropriate
+
+---
+
+# 25. Scalability
+
+The AI pipeline should support
+
+- Batch Inference
+- GPU Acceleration
+- Horizontal Worker Scaling
+- Multiple AI Models
+- Distributed Processing
+
+The business application should remain functional even if AI workers are temporarily unavailable.
+
+---
+
+# 26. Future AI Enhancements
+
+Planned capabilities
+
+- Instance Segmentation
+- Fabric Type Recognition
+- Color Matching
+- Logo Detection
+- Brand Recognition
+- Damage Cost Estimation
+- Predictive Quality Analytics
+- Duplicate Image Detection
+- Vision-Language Models
+- Active Learning
+
+---
+
+# 27. AI Pipeline Checklist
+
+Before deploying a model verify
+
+✓ Model version registered
+
+✓ Performance evaluated
+
+✓ Dataset documented
+
+✓ Confidence thresholds configured
+
+✓ Rollback plan available
+
+✓ Monitoring enabled
+
+✓ Explainability implemented
+
+✓ Human review supported
+
+✓ Audit logging enabled
+
+✓ Documentation updated
+
+---
+
+# 28. Related Documents
+
+- 03_SYSTEM_ARCHITECTURE.md
+- 06_BACKEND_ARCHITECTURE.md
+- 08_DATABASE_DESIGN.md
+- 09_DATA_MODEL.md
+- 10_API_STANDARDS.md
+- 12_WORKFLOWS.md
+
+---
+
+# End of Document

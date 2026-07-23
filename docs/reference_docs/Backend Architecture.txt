@@ -1,0 +1,551 @@
+# ARMS - Backend Architecture
+
+**Document:** 06_BACKEND_ARCHITECTURE.md  
+**Project:** Artefact Recovery Management System (ARMS)  
+**Version:** 1.0  
+**Status:** Approved
+
+---
+
+# 1. Purpose
+
+This document defines the backend architecture of the ARMS platform.
+
+It specifies the project structure, module organization, request lifecycle, service architecture, repository pattern, dependency injection strategy, and backend development standards.
+
+All backend development must follow this document.
+
+---
+
+# 2. Technology Stack
+
+| Technology | Purpose |
+|------------|---------|
+| FastAPI | REST API Framework |
+| SQLAlchemy | ORM |
+| Alembic | Database Migration |
+| PostgreSQL | Database |
+| Pydantic | Validation |
+| JWT | Authentication |
+| OpenCV | Image Processing |
+| Celery | Background Tasks |
+| Redis | Queue & Cache |
+| Docker | Containerization |
+
+---
+
+# 3. Backend Folder Structure
+
+```text
+backend/
+
+├── app/
+│
+├── api/
+│   ├── v1/
+│   ├── dependencies/
+│   ├── middleware/
+│   └── router.py
+│
+├── core/
+│   ├── config.py
+│   ├── security.py
+│   ├── logging.py
+│   ├── constants.py
+│   └── exceptions.py
+│
+├── modules/
+│   ├── authentication/
+│   ├── users/
+│   ├── returns/
+│   ├── receiving/
+│   ├── inspection/
+│   ├── ai/
+│   ├── recovery/
+│   ├── inventory/
+│   ├── reports/
+│   └── audit/
+│
+├── shared/
+│
+├── workers/
+│
+├── database/
+│
+├── tests/
+│
+└── main.py
+```
+
+---
+
+# 4. Module Structure
+
+Every business module follows the same structure.
+
+```text
+inspection/
+
+api/
+
+schemas/
+
+models/
+
+repositories/
+
+services/
+
+validators/
+
+constants/
+
+exceptions/
+
+dependencies/
+
+tests/
+```
+
+This structure must remain consistent across all modules.
+
+---
+
+# 5. Request Lifecycle
+
+Every request follows this sequence.
+
+```text
+Client
+
+↓
+
+FastAPI Route
+
+↓
+
+Authentication
+
+↓
+
+Authorization
+
+↓
+
+Input Validation
+
+↓
+
+Service Layer
+
+↓
+
+Repository Layer
+
+↓
+
+Database
+
+↓
+
+Repository
+
+↓
+
+Service
+
+↓
+
+Response Schema
+
+↓
+
+Client
+```
+
+Routes must never bypass this flow.
+
+---
+
+# 6. API Layer
+
+Responsibilities
+
+- Receive requests
+- Validate input
+- Authenticate user
+- Authorize access
+- Call services
+- Return responses
+
+API routes must not:
+
+- Query the database
+- Implement business logic
+- Execute AI processing
+
+---
+
+# 7. Service Layer
+
+The service layer is the core of the application.
+
+Responsibilities
+
+- Business rules
+- Validation
+- Workflow coordination
+- Calling repositories
+- Calling AI services
+- Calling notification services
+
+Every feature is implemented here.
+
+---
+
+# 8. Repository Layer
+
+Repositories are responsible for persistence.
+
+Responsibilities
+
+- CRUD operations
+- Queries
+- Transactions
+
+Repositories must never
+
+- Validate business rules
+- Execute workflows
+- Call external services
+
+---
+
+# 9. Schema Layer
+
+Pydantic schemas define API contracts.
+
+Categories
+
+Request Schemas
+
+Response Schemas
+
+Filter Schemas
+
+Update Schemas
+
+Validation Schemas
+
+Schemas must remain independent of ORM models.
+
+---
+
+# 10. Database Models
+
+Models represent tables only.
+
+Responsibilities
+
+- Mapping
+- Relationships
+- Constraints
+
+Models must never contain
+
+- API logic
+- AI logic
+- Business workflows
+
+---
+
+# 11. Dependency Injection
+
+Dependencies should be injected into services.
+
+Example
+
+```python
+InspectionService(
+    inspection_repository,
+    ai_service,
+    notification_service
+)
+```
+
+Avoid creating dependencies manually inside services.
+
+---
+
+# 12. Exception Handling
+
+Use custom exceptions.
+
+Examples
+
+```text
+InspectionNotFoundException
+
+InvalidBarcodeException
+
+PermissionDeniedException
+
+InventoryException
+```
+
+Exceptions propagate upward.
+
+Repository
+
+↓
+
+Service
+
+↓
+
+API
+
+↓
+
+HTTP Response
+
+---
+
+# 13. Validation Strategy
+
+Validation occurs in multiple stages.
+
+```text
+Frontend
+
+↓
+
+Pydantic Schema
+
+↓
+
+Business Validation
+
+↓
+
+Database Constraints
+```
+
+Each layer validates only what it owns.
+
+---
+
+# 14. Background Workers
+
+Long-running operations execute asynchronously.
+
+Examples
+
+- AI processing
+- OCR
+- Email
+- Report generation
+- Image optimization
+
+Workers communicate through queues.
+
+---
+
+# 15. File Storage
+
+Supported storage types
+
+- Local Storage (Development)
+- AWS S3
+- Azure Blob (Future)
+
+Stored assets
+
+- Inspection Images
+- Reports
+- AI Models
+- Attachments
+
+Database stores metadata only.
+
+---
+
+# 16. Configuration
+
+Application configuration is centralized.
+
+Configuration includes
+
+- Database URL
+- Redis URL
+- JWT Settings
+- AI Model Paths
+- Storage
+- Logging
+- Environment Variables
+
+No hardcoded configuration values.
+
+---
+
+# 17. Logging
+
+Every request receives a unique Request ID.
+
+Log
+
+- Request ID
+- User ID
+- Endpoint
+- Module
+- Duration
+- Status Code
+
+Never log
+
+- Passwords
+- Tokens
+- Secrets
+
+---
+
+# 18. Caching
+
+Redis is used for
+
+- Session Cache
+- Frequently Used Data
+- Dashboard Metrics
+- Permission Cache
+- Configuration Cache
+
+Cache invalidation must occur after updates.
+
+---
+
+# 19. Transaction Management
+
+Business operations execute inside transactions.
+
+Example
+
+```text
+Create Inspection
+
+↓
+
+Upload Images
+
+↓
+
+Run AI
+
+↓
+
+Save Defects
+
+↓
+
+Create Recommendation
+
+↓
+
+Commit
+```
+
+Rollback occurs if a critical step fails.
+
+---
+
+# 20. API Versioning
+
+All endpoints are versioned.
+
+Example
+
+```text
+/api/v1/
+
+api/v2/
+```
+
+Breaking changes require a new API version.
+
+---
+
+# 21. Security
+
+Backend security requirements
+
+- JWT Authentication
+- RBAC Authorization
+- HTTPS Only
+- Input Sanitization
+- SQL Injection Protection
+- Rate Limiting
+- Secure File Upload
+- Audit Logging
+
+---
+
+# 22. Testing Strategy
+
+Each module must contain
+
+- Unit Tests
+- Integration Tests
+- API Tests
+
+Services are tested independently from repositories.
+
+---
+
+# 23. Performance Guidelines
+
+Optimize
+
+- Database Queries
+- Bulk Operations
+- Image Processing
+- Background Tasks
+- Pagination
+- Caching
+
+Avoid
+
+- N+1 Queries
+- Large Transactions
+- Blocking Operations
+- Duplicate Queries
+
+---
+
+# 24. Future Scalability
+
+The backend is designed to evolve into microservices.
+
+Potential future services
+
+- AI Service
+- Inventory Service
+- Authentication Service
+- Notification Service
+- Reporting Service
+
+Current implementation remains a Modular Monolith.
+
+---
+
+# 25. Related Documents
+
+- 01_PROJECT_BLUEPRINT.md
+- 03_SYSTEM_ARCHITECTURE.md
+- 04_IAM.md
+- 05_CODING_STANDARDS.md
+- 07_FRONTEND_ARCHITECTURE.md
+- 08_DATABASE_DESIGN.md
+- 09_API_STANDARDS.md
+
+---
+
+# End of Document

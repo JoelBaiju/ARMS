@@ -1,0 +1,592 @@
+# ARMS - Identity & Access Management (IAM)
+
+**Document:** 04_IAM.md  
+**Project:** Artefact Recovery Management System (ARMS)  
+**Version:** 1.0  
+**Status:** Approved
+
+---
+
+# 1. Purpose
+
+This document defines the Identity and Access Management (IAM) architecture of the ARMS platform.
+
+It specifies how users are authenticated, authorized, managed, and audited throughout the system.
+
+This document is the authoritative reference for implementing security within ARMS.
+
+---
+
+# 2. Objectives
+
+The IAM system is designed to provide:
+
+- Secure authentication
+- Role-Based Access Control (RBAC)
+- Fine-grained permissions
+- Complete auditability
+- Session management
+- Enterprise scalability
+- Future SSO support
+- Future MFA support
+
+---
+
+# 3. IAM Components
+
+The IAM module consists of the following components.
+
+- Authentication
+- Authorization
+- Users
+- Roles
+- Permissions
+- Permission Groups
+- Sessions
+- Password Management
+- Security Policies
+- Audit Logging
+
+---
+
+# 4. Authentication
+
+Authentication verifies the identity of a user.
+
+Supported authentication methods
+
+Current
+
+- Email + Password
+- Employee ID + Password
+
+Future
+
+- Google OAuth
+- Microsoft Azure AD
+- LDAP
+- SAML SSO
+- WebAuthn
+- Passkeys
+- Multi-Factor Authentication (MFA)
+
+---
+
+# 5. Authentication Flow
+
+```text
+User Login
+
+↓
+
+Validate Credentials
+
+↓
+
+Verify Password
+
+↓
+
+Check Account Status
+
+↓
+
+Load User
+
+↓
+
+Load Roles
+
+↓
+
+Load Permissions
+
+↓
+
+Generate JWT Access Token
+
+↓
+
+Generate Refresh Token
+
+↓
+
+Create Session
+
+↓
+
+Return Authentication Response
+```
+
+---
+
+# 6. Authorization
+
+Authorization determines what an authenticated user is allowed to do.
+
+ARMS uses **Role-Based Access Control (RBAC)**.
+
+Permissions are never assigned directly to users.
+
+Instead
+
+```text
+User
+
+↓
+
+Role
+
+↓
+
+Permission Group
+
+↓
+
+Permission
+```
+
+---
+
+# 7. User Types
+
+The system currently supports the following user types.
+
+## Administrator
+
+Complete system control.
+
+---
+
+## Warehouse Manager
+
+Manages warehouse operations.
+
+---
+
+## Supervisor
+
+Supervises inspections and approvals.
+
+---
+
+## Warehouse Operator
+
+Handles receiving and processing.
+
+---
+
+## Quality Inspector
+
+Performs inspections and validates AI predictions.
+
+---
+
+## Inventory Executive
+
+Manages warehouse inventory.
+
+---
+
+## Auditor
+
+Read-only access for compliance.
+
+---
+
+Future User Types
+
+- Vendor
+- ERP User
+- External Auditor
+- AI Administrator
+
+---
+
+# 8. Permission Groups
+
+Permissions are grouped by module.
+
+Current groups include
+
+- Authentication
+- Users
+- Roles
+- Permissions
+- Returns
+- Receiving
+- Inspection
+- AI Engine
+- Recovery
+- Repair
+- Inventory
+- Reports
+- Notifications
+- Audit
+- Administration
+- Settings
+
+---
+
+# 9. Permission Naming Convention
+
+Permissions follow the format
+
+```text
+module.action
+```
+
+Examples
+
+```text
+users.create
+
+users.view
+
+users.update
+
+users.delete
+
+roles.assign
+
+returns.create
+
+inspection.create
+
+inspection.approve
+
+inspection.override
+
+inventory.transfer
+
+reports.export
+
+audit.view
+
+settings.manage
+```
+
+---
+
+# 10. Role Responsibilities
+
+## Administrator
+
+Permissions
+
+- Full system access
+- Manage users
+- Manage roles
+- Configure system
+- View audit logs
+
+---
+
+## Warehouse Manager
+
+Permissions
+
+- Manage warehouse
+- View reports
+- Approve recovery
+- Assign work
+
+---
+
+## Supervisor
+
+Permissions
+
+- Approve inspections
+- Override AI recommendations
+- Manage operators
+
+---
+
+## Warehouse Operator
+
+Permissions
+
+- Receive garments
+- Scan barcodes
+- Upload images
+
+---
+
+## Quality Inspector
+
+Permissions
+
+- Perform inspections
+- Validate AI results
+- Approve defects
+
+---
+
+## Inventory Executive
+
+Permissions
+
+- Manage inventory
+- Track movements
+- Update stock
+
+---
+
+## Auditor
+
+Permissions
+
+Read-only access.
+
+Cannot modify data.
+
+---
+
+# 11. Permission Matrix
+
+| Module | Admin | Manager | Supervisor | Inspector | Operator | Inventory | Auditor |
+|---------|:----:|:------:|:----------:|:----------:|:---------:|:----------:|:-------:|
+| Dashboard | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Users | ✓ | | | | | | |
+| Roles | ✓ | | | | | | |
+| Returns | ✓ | ✓ | ✓ | ✓ | ✓ | | ✓ |
+| Receiving | ✓ | ✓ | ✓ | | ✓ | | ✓ |
+| Inspection | ✓ | ✓ | ✓ | ✓ | | | ✓ |
+| AI Override | ✓ | ✓ | ✓ | | | | |
+| Recovery | ✓ | ✓ | ✓ | ✓ | | | ✓ |
+| Inventory | ✓ | ✓ | | | | ✓ | ✓ |
+| Reports | ✓ | ✓ | ✓ | ✓ | | ✓ | ✓ |
+| Audit | ✓ | | | | | | ✓ |
+| Settings | ✓ | | | | | | |
+
+---
+
+# 12. Password Policy
+
+Passwords must satisfy:
+
+- Minimum 8 characters
+- Uppercase letter
+- Lowercase letter
+- Number
+- Special character
+
+Future enhancements
+
+- Password history
+- Password expiry
+- Password complexity scoring
+
+---
+
+# 13. Account Status
+
+A user account can exist in one of the following states.
+
+- Active
+- Pending Verification
+- Suspended
+- Locked
+- Disabled
+- Soft Deleted
+
+Inactive accounts cannot authenticate.
+
+---
+
+# 14. Session Management
+
+Each successful login creates a user session.
+
+Sessions contain
+
+- User
+- Device
+- Login Time
+- Refresh Token
+- IP Address
+- User Agent
+
+Supported operations
+
+- Logout
+- Logout All Devices
+- Session Expiration
+- Refresh Token Rotation
+
+---
+
+# 15. JWT Strategy
+
+The authentication system uses JWT.
+
+Generated Tokens
+
+- Access Token
+- Refresh Token
+
+Access Token
+
+Used for authenticated API requests.
+
+Refresh Token
+
+Used only to obtain new access tokens.
+
+Refresh tokens must never be sent with normal API requests.
+
+---
+
+# 16. Middleware Flow
+
+```text
+Incoming Request
+
+↓
+
+Validate JWT
+
+↓
+
+Verify Signature
+
+↓
+
+Check Expiration
+
+↓
+
+Load User
+
+↓
+
+Check Account Status
+
+↓
+
+Load Roles
+
+↓
+
+Load Permissions
+
+↓
+
+Authorize Endpoint
+
+↓
+
+Execute Business Logic
+```
+
+---
+
+# 17. Security Policies
+
+The following policies are mandatory.
+
+- Least Privilege Principle
+- Deny by Default
+- Server-side Validation
+- Input Sanitization
+- Secure Password Hashing
+- JWT Validation
+- Rate Limiting
+- CSRF Protection (if applicable)
+- CORS Restrictions
+- SQL Injection Protection
+- XSS Protection
+- Secure File Upload Validation
+
+---
+
+# 18. Audit Events
+
+The following actions must generate immutable audit records.
+
+Authentication
+
+- Login
+- Logout
+- Failed Login
+- Password Reset
+- Password Change
+
+Users
+
+- User Created
+- User Updated
+- User Disabled
+
+Roles
+
+- Role Created
+- Permission Modified
+- Role Assigned
+
+Inspection
+
+- Inspection Started
+- AI Prediction Generated
+- AI Recommendation Overridden
+- Inspection Approved
+
+Inventory
+
+- Item Added
+- Item Updated
+- Item Moved
+- Item Disposed
+
+Administration
+
+- Configuration Changed
+- Security Settings Updated
+
+---
+
+# 19. Future Enhancements
+
+The IAM architecture is designed to support future enterprise features.
+
+Planned enhancements
+
+- MFA
+- Google Login
+- Azure AD
+- LDAP
+- SAML
+- FIDO2
+- Passkeys
+- Device Trust
+- Conditional Access
+- IP Allow Lists
+- Fine-Grained ABAC
+- Temporary Roles
+
+---
+
+# 20. Best Practices
+
+- Never trust client permissions.
+- Every endpoint validates permissions.
+- Hide UI based on permissions, but always enforce them on the backend.
+- Use short-lived access tokens.
+- Rotate refresh tokens.
+- Log every security-sensitive action.
+- Never expose sensitive data in API responses.
+
+---
+
+# 21. Related Documents
+
+- 01_PROJECT_BLUEPRINT.md
+- 02_DOMAIN_MODEL.md
+- 03_SYSTEM_ARCHITECTURE.md
+- 05_DATABASE_DESIGN.md
+- 06_API_STANDARDS.md
+
+---
+
+# End of Document

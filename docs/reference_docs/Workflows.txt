@@ -1,0 +1,749 @@
+# ARMS - Workflows
+
+**Document:** 12_WORKFLOWS.md
+**Project:** Artefact Recovery Management System (ARMS)
+**Version:** 1.0
+**Status:** Approved
+
+---
+
+# 1. Purpose
+
+This document defines the business workflows of the ARMS platform.
+
+It describes how users, systems, and AI components interact throughout the lifecycle of a returned garment.
+
+These workflows serve as the authoritative reference for implementation, testing, and future process improvements.
+
+---
+
+# 2. Workflow Principles
+
+Every workflow should be
+
+- Traceable
+- Auditable
+- Repeatable
+- Recoverable
+- Modular
+- Observable
+
+Every action performed within the system should generate an audit trail.
+
+---
+
+# 3. High-Level Business Workflow
+
+```
+Returned Garment
+
+        │
+
+        ▼
+
+Receiving
+
+        │
+
+        ▼
+
+Barcode Scan
+
+        │
+
+        ▼
+
+Image Capture
+
+        │
+
+        ▼
+
+AI Inspection
+
+        │
+
+        ▼
+
+Human Verification
+
+        │
+
+        ▼
+
+Recovery Decision
+
+        │
+
+        ▼
+
+Inventory Update
+
+        │
+
+        ▼
+
+Reporting
+```
+
+---
+
+# 4. User Authentication Workflow
+
+```
+Login Request
+
+↓
+
+Credential Validation
+
+↓
+
+JWT Generation
+
+↓
+
+Permission Loading
+
+↓
+
+Dashboard Access
+```
+
+Failure
+
+```
+Invalid Credentials
+
+↓
+
+Login Failed
+
+↓
+
+Audit Log
+```
+
+---
+
+# 5. Return Receiving Workflow
+
+```
+Receive Package
+
+↓
+
+Verify Return Number
+
+↓
+
+Assign Warehouse
+
+↓
+
+Generate Internal Record
+
+↓
+
+Register Garments
+
+↓
+
+Ready for Inspection
+```
+
+Expected Outcome
+
+- Return created
+- Garments registered
+- Audit log generated
+
+---
+
+# 6. Barcode Processing Workflow
+
+```
+Capture Barcode
+
+↓
+
+Decode Barcode
+
+↓
+
+Lookup Garment
+
+↓
+
+Found
+
+↓
+
+Load Existing Record
+
+OR
+
+↓
+
+Not Found
+
+↓
+
+Manual Entry
+
+↓
+
+Continue
+```
+
+If multiple barcode formats are supported, the decoder should attempt each supported standard before falling back to manual entry.
+
+---
+
+# 7. Image Capture Workflow
+
+```
+Capture Images
+
+↓
+
+Quality Validation
+
+↓
+
+Blur Detection
+
+↓
+
+Lighting Validation
+
+↓
+
+Accept
+
+↓
+
+Store Images
+
+↓
+
+Queue AI Processing
+```
+
+Rejected images should prompt the user to recapture.
+
+---
+
+# 8. AI Inspection Workflow
+
+```
+Load Images
+
+↓
+
+Preprocess
+
+↓
+
+OCR
+
+↓
+
+Garment Classification
+
+↓
+
+Defect Detection
+
+↓
+
+Severity Analysis
+
+↓
+
+Recovery Recommendation
+
+↓
+
+Store Prediction
+```
+
+Outputs
+
+- OCR Result
+- Detected Defects
+- Confidence Scores
+- Recommendation
+
+---
+
+# 9. Human Verification Workflow
+
+```
+AI Prediction
+
+↓
+
+Confidence Evaluation
+
+↓
+
+High Confidence
+
+↓
+
+Auto Accept
+
+OR
+
+↓
+
+Low Confidence
+
+↓
+
+Operator Review
+
+↓
+
+Approve
+
+OR
+
+Modify
+
+↓
+
+Save Decision
+```
+
+Human decisions override AI outputs.
+
+---
+
+# 10. Recovery Decision Workflow
+
+Possible decisions
+
+- Restock
+- Repair
+- Rewash
+- Discount Sale
+- Recycle
+- Scrap
+
+Workflow
+
+```
+Inspection Complete
+
+↓
+
+Determine Recovery Option
+
+↓
+
+Approval Required?
+
+↓
+
+Yes
+
+↓
+
+Supervisor Approval
+
+↓
+
+Execute Recovery
+
+OR
+
+↓
+
+No
+
+↓
+
+Execute Recovery
+```
+
+Approval rules should be configurable.
+
+---
+
+# 11. Repair Workflow
+
+```
+Create Repair Order
+
+↓
+
+Assign Technician
+
+↓
+
+Repair
+
+↓
+
+Quality Check
+
+↓
+
+Pass
+
+↓
+
+Inventory Update
+
+OR
+
+↓
+
+Fail
+
+↓
+
+Re-evaluate
+```
+
+Repair history must remain linked to the garment.
+
+---
+
+# 12. Inventory Workflow
+
+```
+Recovery Completed
+
+↓
+
+Determine Storage Location
+
+↓
+
+Move Inventory
+
+↓
+
+Update Stock
+
+↓
+
+Generate Inventory Movement
+
+↓
+
+Audit Log
+```
+
+Every inventory movement must be recorded.
+
+---
+
+# 13. Notification Workflow
+
+Events triggering notifications
+
+- Inspection Completed
+- Repair Assigned
+- Repair Completed
+- Inventory Updated
+- AI Processing Failed
+- Approval Required
+
+Notifications may be delivered through
+
+- In-app alerts
+- Email
+- SMS (future)
+- Push notifications (future)
+
+---
+
+# 14. Reporting Workflow
+
+```
+User Requests Report
+
+↓
+
+Validate Permissions
+
+↓
+
+Collect Data
+
+↓
+
+Generate Report
+
+↓
+
+Store Report
+
+↓
+
+Download / View
+```
+
+Long-running reports should execute asynchronously.
+
+---
+
+# 15. Audit Workflow
+
+Every significant action creates an audit record.
+
+Examples
+
+- Login
+- Logout
+- Record Creation
+- Record Update
+- Approval
+- Recovery Decision
+- Inventory Movement
+
+Audit records are immutable.
+
+---
+
+# 16. Error Recovery Workflow
+
+```
+Workflow Failure
+
+↓
+
+Capture Error
+
+↓
+
+Rollback Transaction
+
+↓
+
+Log Error
+
+↓
+
+Notify User
+
+↓
+
+Retry (if applicable)
+
+↓
+
+Escalate if unresolved
+```
+
+Recoverable and non-recoverable errors should be handled differently.
+
+---
+
+# 17. Background Processing Workflow
+
+```
+User Action
+
+↓
+
+Create Background Job
+
+↓
+
+Queue Worker
+
+↓
+
+Execute Task
+
+↓
+
+Store Result
+
+↓
+
+Notify User
+```
+
+Typical background jobs
+
+- AI Inference
+- OCR
+- Bulk Import
+- Report Generation
+- Image Optimization
+
+---
+
+# 18. Bulk Processing Workflow
+
+```
+Upload Batch
+
+↓
+
+Validate Records
+
+↓
+
+Queue Processing
+
+↓
+
+Process Individually
+
+↓
+
+Generate Summary
+
+↓
+
+Notify Completion
+```
+
+Failures in one record should not prevent processing of other valid records unless explicitly configured.
+
+---
+
+# 19. Exception Workflow
+
+Business exceptions include
+
+- Duplicate Barcode
+- Invalid Return
+- Missing Images
+- AI Timeout
+- Inventory Conflict
+
+Each exception should have
+
+- Error Code
+- User-Friendly Message
+- Recommended Action
+- Audit Entry
+
+---
+
+# 20. State Transitions
+
+## Return
+
+```
+Received
+
+↓
+
+Registered
+
+↓
+
+Inspection Pending
+
+↓
+
+Inspection Complete
+
+↓
+
+Recovery Complete
+
+↓
+
+Closed
+```
+
+---
+
+## Inspection
+
+```
+Pending
+
+↓
+
+Running
+
+↓
+
+Completed
+
+↓
+
+Verified
+
+↓
+
+Closed
+```
+
+---
+
+## Repair Order
+
+```
+Created
+
+↓
+
+Assigned
+
+↓
+
+In Progress
+
+↓
+
+Quality Check
+
+↓
+
+Completed
+
+↓
+
+Closed
+```
+
+---
+
+# 21. Workflow Monitoring
+
+Monitor
+
+- Queue Length
+- AI Processing Time
+- Failed Jobs
+- Average Inspection Time
+- Repair Turnaround Time
+- Inventory Processing Time
+
+These metrics should be available through operational dashboards.
+
+---
+
+# 22. Workflow Design Principles
+
+- Workflows should be deterministic where possible.
+- Long-running processes should execute asynchronously.
+- Every workflow should support retries where appropriate.
+- Manual intervention points should be explicit.
+- Each workflow should produce audit logs.
+
+---
+
+# 23. Related Documents
+
+- 03_SYSTEM_ARCHITECTURE.md
+- 06_BACKEND_ARCHITECTURE.md
+- 10_API_STANDARDS.md
+- 11_AI_PIPELINE.md
+- 13_TESTING_STRATEGY.md
+
+---
+
+# End of Document

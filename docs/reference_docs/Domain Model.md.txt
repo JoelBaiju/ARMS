@@ -1,0 +1,605 @@
+# ARMS - Domain Model
+
+**Document:** 02_DOMAIN_MODEL.md  
+**Project:** Artefact Recovery Management System (ARMS)  
+**Version:** 1.0  
+**Status:** Approved
+
+---
+
+# 1. Purpose
+
+This document defines the business domain of the Artefact Recovery Management System (ARMS).
+
+It describes the core business entities, their responsibilities, ownership, relationships, and lifecycle.
+
+This document is intentionally independent of the database implementation.
+
+It defines the business model—not the persistence model.
+
+---
+
+# 2. Domain Overview
+
+The ARMS platform manages the complete lifecycle of returned garments.
+
+The lifecycle begins when a returned item arrives at the warehouse and ends when the item is:
+
+- Restocked
+- Repaired
+- Recycled
+- Disposed
+- Returned to Vendor
+
+Every business operation revolves around a collection of interconnected domain entities.
+
+---
+
+# 3. Domain Areas
+
+The system is divided into the following business domains.
+
+## Identity Domain
+
+Responsible for:
+
+- Users
+- Roles
+- Permissions
+- Authentication
+- Authorization
+
+---
+
+## Returns Domain
+
+Responsible for:
+
+- Customer Returns
+- Return Registration
+- Return Tracking
+- Return Status
+
+---
+
+## Receiving Domain
+
+Responsible for:
+
+- Warehouse Intake
+- Barcode Scanning
+- Image Capture
+- Initial Verification
+
+---
+
+## Inspection Domain
+
+Responsible for:
+
+- Visual Inspection
+- AI Inspection
+- Defect Detection
+- Human Validation
+
+---
+
+## Recovery Domain
+
+Responsible for:
+
+- Recovery Decisions
+- Repair
+- Repacking
+- Recycling
+- Disposal
+
+---
+
+## Inventory Domain
+
+Responsible for:
+
+- Warehouse Stock
+- Recovered Inventory
+- Movements
+- Locations
+
+---
+
+## Reporting Domain
+
+Responsible for:
+
+- Reports
+- Analytics
+- KPIs
+- Dashboards
+
+---
+
+## Administration Domain
+
+Responsible for:
+
+- Configuration
+- Master Data
+- System Settings
+
+---
+
+# 4. Core Business Entities
+
+The following entities form the foundation of the system.
+
+---
+
+## User
+
+Represents a person using the system.
+
+Responsibilities:
+
+- Authenticate
+- Perform business actions
+- Own audit records
+- Receive notifications
+
+Examples
+
+- Administrator
+- Manager
+- Inspector
+- Operator
+
+---
+
+## Role
+
+Represents a collection of permissions assigned to users.
+
+Examples
+
+- Administrator
+- Warehouse Manager
+- Supervisor
+- Inspector
+- Operator
+- Auditor
+
+---
+
+## Permission
+
+Represents an individual action that can be performed.
+
+Examples
+
+- inspection.create
+- inspection.update
+- reports.export
+- inventory.transfer
+
+---
+
+## Warehouse
+
+Represents a physical warehouse.
+
+Responsibilities
+
+- Store inventory
+- Receive returns
+- Execute inspections
+- Track recovery
+
+---
+
+## Return
+
+Represents a returned garment entering the warehouse.
+
+Contains:
+
+- Return Number
+- Source
+- Return Date
+- Current Status
+- Assigned Warehouse
+
+---
+
+## Garment
+
+Represents the physical product being inspected.
+
+Examples
+
+- Shirt
+- Jeans
+- Jacket
+- Saree
+- T-Shirt
+
+Each garment may pass through multiple business stages.
+
+---
+
+## Barcode
+
+Represents the physical identifier attached to a garment.
+
+Responsibilities
+
+- Product Identification
+- Lookup
+- Traceability
+
+---
+
+## Inspection
+
+Represents a complete inspection session.
+
+Contains
+
+- Inspector
+- Timestamp
+- Images
+- AI Results
+- Final Decision
+
+---
+
+## Inspection Image
+
+Represents one image captured during inspection.
+
+Examples
+
+Front
+
+Back
+
+Sleeve
+
+Label
+
+Close-up Damage
+
+Multiple images belong to a single inspection.
+
+---
+
+## OCR Result
+
+Represents text extracted from labels.
+
+Examples
+
+- Brand
+- Size
+- SKU
+- Manufacturing Code
+
+---
+
+## Defect
+
+Represents one identified issue on a garment.
+
+Examples
+
+- Tear
+- Hole
+- Missing Button
+- Oil Stain
+- Color Fade
+- Broken Zip
+
+One inspection may contain multiple defects.
+
+---
+
+## Defect Type
+
+Represents the master classification of defects.
+
+Examples
+
+Physical
+
+Surface
+
+Stitching
+
+Accessory
+
+Color
+
+Material
+
+---
+
+## AI Prediction
+
+Represents the AI model's analysis.
+
+Contains
+
+- Detected Defects
+- Confidence
+- Bounding Boxes
+- Suggested Category
+
+---
+
+## Recommendation
+
+Represents the recovery action suggested by the AI.
+
+Examples
+
+Repair
+
+Repack
+
+Restock
+
+Recycle
+
+Dispose
+
+---
+
+## Recovery Action
+
+Represents the final business decision.
+
+Chosen by a human operator.
+
+May differ from AI recommendation.
+
+---
+
+## Repair Order
+
+Represents work assigned to repair damaged garments.
+
+Contains
+
+- Assigned Technician
+- Repair Status
+- Completion Date
+
+---
+
+## Inventory Item
+
+Represents a recoverable warehouse item.
+
+Contains
+
+- Quantity
+- Condition
+- Warehouse Location
+- Availability
+
+---
+
+## Notification
+
+Represents a system-generated message.
+
+Examples
+
+Inspection Assigned
+
+Repair Completed
+
+Inventory Updated
+
+AI Failed
+
+---
+
+## Report
+
+Represents a generated business report.
+
+Examples
+
+Daily Recovery Report
+
+Inspection Report
+
+Inventory Report
+
+Operator Performance
+
+---
+
+## Audit Log
+
+Represents an immutable record of system activity.
+
+Examples
+
+Login
+
+Inspection
+
+Permission Change
+
+Inventory Movement
+
+Recommendation Override
+
+---
+
+# 5. Entity Relationships
+
+The following diagram illustrates the high-level relationships.
+
+```text
+User
+ │
+ ├── belongs to ─────► Role
+ │                       │
+ │                       ▼
+ │                  Permission
+ │
+ │
+ ▼
+Inspection
+ │
+ ├────────► Inspection Images
+ │
+ ├────────► OCR Result
+ │
+ ├────────► AI Prediction
+ │
+ ├────────► Defects
+ │
+ └────────► Recommendation
+                      │
+                      ▼
+             Recovery Action
+                      │
+                      ▼
+                Inventory Item
+```
+
+---
+
+# 6. Business Lifecycle
+
+The primary business lifecycle is illustrated below.
+
+```text
+Return Registered
+        │
+        ▼
+Receiving
+        │
+        ▼
+Barcode Scan
+        │
+        ▼
+Image Capture
+        │
+        ▼
+OCR
+        │
+        ▼
+AI Inspection
+        │
+        ▼
+Human Validation
+        │
+        ▼
+Recovery Decision
+        │
+        ▼
+Repair / Repack / Recycle
+        │
+        ▼
+Inventory Update
+        │
+        ▼
+Reporting
+```
+
+---
+
+# 7. Entity Ownership
+
+| Entity | Primary Module |
+|---------|----------------|
+| User | IAM |
+| Role | IAM |
+| Permission | IAM |
+| Warehouse | Administration |
+| Return | Returns |
+| Garment | Returns |
+| Barcode | Receiving |
+| Inspection | Inspection |
+| Inspection Image | Inspection |
+| OCR Result | AI Engine |
+| Defect | Inspection |
+| Defect Type | Administration |
+| AI Prediction | AI Engine |
+| Recommendation | AI Engine |
+| Recovery Action | Recovery |
+| Repair Order | Recovery |
+| Inventory Item | Inventory |
+| Notification | Notification |
+| Report | Reporting |
+| Audit Log | Audit |
+
+---
+
+# 8. Business Rules
+
+The following rules govern the domain.
+
+- Every Return belongs to exactly one Warehouse.
+- Every Garment belongs to one Return.
+- Every Inspection belongs to one Garment.
+- Every Inspection may contain multiple Images.
+- Every Inspection may contain multiple Defects.
+- Every AI Prediction belongs to one Inspection.
+- Every Recommendation belongs to one Inspection.
+- Every Recovery Action belongs to one Recommendation.
+- Every Inventory Item originates from one Recovery Action.
+- Every business operation produces an Audit Log.
+
+---
+
+# 9. Aggregate Roots
+
+The following entities act as aggregate roots.
+
+- User
+- Return
+- Inspection
+- Recovery Action
+- Inventory Item
+
+All related entities should be modified through their aggregate root.
+
+---
+
+# 10. Future Domain Extensions
+
+The domain model has been designed to support future additions without major restructuring.
+
+Planned future entities include:
+
+- Vendor
+- Purchase Order
+- RFID Tag
+- AI Model Version
+- Training Dataset
+- Camera Device
+- Warehouse Zone
+- Bin Location
+- Shipment
+- ERP Integration
+- Maintenance Ticket
+
+---
+
+# 11. References
+
+Related documents:
+
+- 01_PROJECT_BLUEPRINT.md
+- 03_SYSTEM_ARCHITECTURE.md
+- 04_IAM.md
+- 05_DATABASE_DESIGN.md
+- 10_WORKFLOWS.md
+
+---
+
+# End of Document

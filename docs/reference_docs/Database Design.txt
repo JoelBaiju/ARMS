@@ -1,0 +1,672 @@
+# ARMS - Database Design
+
+**Document:** 08_DATABASE_DESIGN.md
+**Project:** Artefact Recovery Management System (ARMS)
+**Version:** 1.0
+**Status:** Approved
+
+---
+
+# 1. Purpose
+
+This document defines the database architecture of the ARMS platform.
+
+It establishes database design principles, naming conventions, entity relationships, indexing strategies, transaction handling, migration standards, and data integrity rules.
+
+This document serves as the authoritative reference for all database-related development.
+
+---
+
+# 2. Database Technology
+
+Current Database
+
+- PostgreSQL 16+
+
+ORM
+
+- SQLAlchemy 2.x
+
+Migration Tool
+
+- Alembic
+
+Future Compatibility
+
+- Amazon Aurora PostgreSQL
+- CockroachDB
+- YugabyteDB
+
+---
+
+# 3. Design Goals
+
+The database should provide
+
+- High Performance
+- Data Integrity
+- ACID Compliance
+- Easy Maintenance
+- Scalability
+- Auditability
+- Future Expansion
+- Minimal Data Duplication
+
+---
+
+# 4. Database Architecture
+
+```
+                API
+
+                 │
+
+                 ▼
+
+          Business Services
+
+                 │
+
+                 ▼
+
+          Repository Layer
+
+                 │
+
+                 ▼
+
+           SQLAlchemy ORM
+
+                 │
+
+                 ▼
+
+            PostgreSQL
+```
+
+Business logic must never exist inside the database.
+
+---
+
+# 5. Naming Conventions
+
+## Tables
+
+Use lowercase snake_case.
+
+Examples
+
+```
+users
+
+roles
+
+permissions
+
+returns
+
+inspection_images
+
+inventory_items
+```
+
+---
+
+## Columns
+
+Use snake_case.
+
+Examples
+
+```
+created_at
+
+updated_at
+
+warehouse_id
+
+inspection_status
+
+confidence_score
+```
+
+---
+
+## Foreign Keys
+
+Always use
+
+```
+<entity>_id
+```
+
+Examples
+
+```
+user_id
+
+inspection_id
+
+warehouse_id
+
+role_id
+```
+
+---
+
+## Boolean Fields
+
+Begin with
+
+```
+is_
+
+has_
+
+can_
+```
+
+Examples
+
+```
+is_active
+
+has_damage
+
+can_override
+```
+
+---
+
+# 6. Primary Key Strategy
+
+Every table uses
+
+```
+UUID
+```
+
+Advantages
+
+- Globally Unique
+- Better Distributed Systems
+- Harder Enumeration
+- Future Microservices
+
+Example
+
+```
+id UUID PRIMARY KEY
+```
+
+---
+
+# 7. Audit Fields
+
+Every table includes
+
+```
+id
+
+created_at
+
+updated_at
+
+created_by
+
+updated_by
+
+is_deleted
+```
+
+These fields are mandatory unless explicitly exempted.
+
+---
+
+# 8. Soft Delete Strategy
+
+Records should not be permanently deleted.
+
+Instead
+
+```
+is_deleted = true
+```
+
+Optionally
+
+```
+deleted_at
+
+deleted_by
+```
+
+Hard deletes are reserved for maintenance operations.
+
+---
+
+# 9. Timestamp Strategy
+
+All timestamps
+
+- UTC
+- Timezone Aware
+
+Examples
+
+```
+created_at
+
+updated_at
+
+login_at
+
+inspection_time
+```
+
+Never store local timezone values.
+
+---
+
+# 10. Relationship Rules
+
+Use explicit foreign keys.
+
+Examples
+
+```
+User
+
+↓
+
+Inspection
+
+↓
+
+Inspection Images
+```
+
+Avoid polymorphic relationships unless absolutely necessary.
+
+---
+
+# 11. Cascade Rules
+
+Allowed
+
+- Delete child images with inspection
+- Delete refresh tokens with user session
+
+Not Allowed
+
+- Delete inventory accidentally
+- Delete audit logs
+- Delete reports
+
+Critical data must never cascade.
+
+---
+
+# 12. Indexing Strategy
+
+Create indexes on
+
+- Foreign Keys
+- Frequently Filtered Fields
+- Frequently Searched Fields
+
+Examples
+
+```
+email
+
+barcode
+
+return_number
+
+warehouse_id
+
+inspection_status
+
+created_at
+```
+
+---
+
+# 13. Unique Constraints
+
+Examples
+
+```
+email
+
+employee_id
+
+barcode
+
+role_name
+
+permission_name
+```
+
+Unique constraints enforce business integrity.
+
+---
+
+# 14. Composite Indexes
+
+Examples
+
+```
+warehouse_id + inspection_status
+
+return_id + barcode
+
+inspection_id + defect_type
+
+user_id + created_at
+```
+
+Composite indexes should be based on query patterns.
+
+---
+
+# 15. Data Integrity
+
+Use
+
+- Foreign Keys
+- Unique Constraints
+- Check Constraints
+- NOT NULL Constraints
+
+Avoid relying solely on application logic.
+
+---
+
+# 16. Transactions
+
+Business operations should execute within transactions.
+
+Example
+
+```
+Create Inspection
+
+↓
+
+Upload Images
+
+↓
+
+Run AI
+
+↓
+
+Save Defects
+
+↓
+
+Generate Recommendation
+
+↓
+
+Commit
+```
+
+Rollback on failure.
+
+---
+
+# 17. Normalization
+
+Target
+
+Third Normal Form (3NF)
+
+Avoid
+
+- Duplicate data
+- Repeated attributes
+- Denormalized structures
+
+Denormalization is allowed only after performance analysis.
+
+---
+
+# 18. Lookup Tables
+
+Use master tables for reusable values.
+
+Examples
+
+```
+roles
+
+permissions
+
+defect_types
+
+garment_categories
+
+recovery_actions
+
+warehouses
+
+countries
+
+states
+```
+
+---
+
+# 19. File Storage
+
+Large files must never be stored inside PostgreSQL.
+
+Store
+
+- Images
+- Videos
+- AI Models
+- Reports
+
+Database stores only
+
+- URLs
+- Metadata
+- Hashes
+
+---
+
+# 20. Migration Standards
+
+Every schema change requires
+
+- Alembic Migration
+- Version Control
+- Rollback Support
+
+Never modify production tables manually.
+
+---
+
+# 21. Seed Data
+
+Initial seed data includes
+
+- Roles
+- Permissions
+- Admin User
+- Defect Types
+- Recovery Types
+- Garment Categories
+
+Seed scripts must be idempotent.
+
+---
+
+# 22. Performance Guidelines
+
+Avoid
+
+- SELECT *
+- N+1 Queries
+- Missing Indexes
+- Large Transactions
+
+Prefer
+
+- Pagination
+- Bulk Inserts
+- Bulk Updates
+- Optimized Joins
+
+---
+
+# 23. Archiving Strategy
+
+Historical data should be archived.
+
+Candidates
+
+- Old Reports
+- Old Notifications
+- Completed Jobs
+
+Audit logs remain permanent.
+
+---
+
+# 24. Backup Strategy
+
+Recommended
+
+Daily Incremental Backup
+
+Weekly Full Backup
+
+Monthly Archive
+
+Restore procedures should be tested regularly.
+
+---
+
+# 25. Security
+
+Sensitive columns
+
+- Password Hash
+- Refresh Token
+- API Keys
+
+Must never store
+
+- Plain Passwords
+- Secrets
+- Access Tokens
+
+---
+
+# 26. Future Scalability
+
+Future improvements
+
+- Read Replicas
+- Database Partitioning
+- Table Sharding
+- Multi-Warehouse Scaling
+- Multi-Tenant Support
+
+Current implementation remains a single PostgreSQL database.
+
+---
+
+# 27. Entity Overview
+
+Core tables include
+
+Identity
+
+- users
+- roles
+- permissions
+- user_roles
+
+Warehouse
+
+- warehouses
+- warehouse_locations
+
+Returns
+
+- returns
+- garments
+
+Inspection
+
+- inspections
+- inspection_images
+- defects
+- ai_predictions
+
+Recovery
+
+- recommendations
+- recovery_actions
+- repair_orders
+
+Inventory
+
+- inventory_items
+- inventory_movements
+
+Reports
+
+- reports
+
+Audit
+
+- audit_logs
+
+Notifications
+
+- notifications
+
+---
+
+# 28. Database Design Principles
+
+✓ One responsibility per table
+
+✓ Consistent naming
+
+✓ UUID primary keys
+
+✓ UTC timestamps
+
+✓ Soft delete
+
+✓ Proper indexing
+
+✓ Explicit relationships
+
+✓ Audit support
+
+✓ ACID transactions
+
+✓ Migration driven schema changes
+
+---
+
+# 29. Related Documents
+
+- 02_DOMAIN_MODEL.md
+- 03_SYSTEM_ARCHITECTURE.md
+- 05_CODING_STANDARDS.md
+- 06_BACKEND_ARCHITECTURE.md
+- 09_API_STANDARDS.md
+
+---
+
+# End of Document

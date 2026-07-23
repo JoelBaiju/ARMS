@@ -1,0 +1,479 @@
+# ARMS - Data Model
+
+**Document:** 09_DATA_MODEL.md
+**Project:** Artefact Recovery Management System (ARMS)
+**Version:** 1.0
+**Status:** Approved
+
+---
+
+# 1. Purpose
+
+This document defines the logical data model of the ARMS platform.
+
+It describes every persistent entity, its attributes, relationships, constraints, ownership, and lifecycle.
+
+This document acts as the bridge between the Domain Model and the physical database schema.
+
+---
+
+# 2. Design Principles
+
+The data model follows these principles.
+
+- One entity represents one business concept.
+- Every entity owns its own data.
+- Relationships are explicit.
+- Data duplication should be minimized.
+- Entities remain independent of API implementation.
+- Business logic does not exist inside models.
+
+---
+
+# 3. Common Base Entity
+
+Unless explicitly stated otherwise, every entity inherits the following fields.
+
+| Field | Type | Description |
+|--------|------|-------------|
+| id | UUID | Primary Key |
+| created_at | Timestamp | Creation Time (UTC) |
+| updated_at | Timestamp | Last Update Time |
+| created_by | UUID | User Reference |
+| updated_by | UUID | User Reference |
+| is_deleted | Boolean | Soft Delete Flag |
+
+---
+
+# 4. Identity Module
+
+## User
+
+Represents a system user.
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| employee_id | String |
+| first_name | String |
+| last_name | String |
+| email | String |
+| phone_number | String |
+| password_hash | String |
+| profile_image | String |
+| status | Enum |
+| last_login_at | Timestamp |
+
+### Relationships
+
+- Many-to-Many → Roles
+- One-to-Many → Sessions
+- One-to-Many → Audit Logs
+
+---
+
+## Role
+
+Represents a collection of permissions.
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| name | String |
+| description | Text |
+
+### Relationships
+
+- Many-to-Many → Permissions
+- Many-to-Many → Users
+
+---
+
+## Permission
+
+Represents an individual action.
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| name | String |
+| module | String |
+| description | Text |
+
+---
+
+## Session
+
+Represents an authenticated user session.
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| refresh_token | String |
+| ip_address | String |
+| user_agent | String |
+| expires_at | Timestamp |
+
+---
+
+# 5. Warehouse Module
+
+## Warehouse
+
+Represents a warehouse facility.
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| code | String |
+| name | String |
+| address | Text |
+| city | String |
+| state | String |
+| country | String |
+
+### Relationships
+
+- One-to-Many → Returns
+- One-to-Many → Inventory
+
+---
+
+## Warehouse Location
+
+Represents a storage location.
+
+Examples
+
+- Rack
+- Shelf
+- Bin
+- Zone
+
+---
+
+# 6. Returns Module
+
+## Return
+
+Represents a returned shipment.
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| return_number | String |
+| source | String |
+| return_date | Date |
+| status | Enum |
+
+### Relationships
+
+- Many-to-One → Warehouse
+- One-to-Many → Garments
+
+---
+
+## Garment
+
+Represents an individual product.
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| sku | String |
+| barcode | String |
+| category | String |
+| brand | String |
+| color | String |
+| size | String |
+
+### Relationships
+
+- Many-to-One → Return
+- One-to-One → Inspection
+
+---
+
+# 7. Inspection Module
+
+## Inspection
+
+Represents a complete inspection.
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| inspection_number | String |
+| status | Enum |
+| inspected_at | Timestamp |
+| remarks | Text |
+
+### Relationships
+
+- One-to-One → Garment
+- One-to-Many → Images
+- One-to-Many → Defects
+- One-to-One → AI Prediction
+
+---
+
+## Inspection Image
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| image_url | String |
+| image_type | Enum |
+| sequence | Integer |
+
+### Relationships
+
+- Many-to-One → Inspection
+
+---
+
+## Defect
+
+Represents a detected issue.
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| defect_type | Enum |
+| severity | Enum |
+| confidence | Decimal |
+| description | Text |
+
+### Relationships
+
+- Many-to-One → Inspection
+
+---
+
+# 8. AI Module
+
+## AI Prediction
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| model_name | String |
+| model_version | String |
+| confidence | Decimal |
+| execution_time | Decimal |
+
+### Relationships
+
+- One-to-One → Inspection
+- One-to-Many → Bounding Boxes
+- One-to-Many → Recommendations
+
+---
+
+## Bounding Box
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| x | Float |
+| y | Float |
+| width | Float |
+| height | Float |
+| confidence | Decimal |
+
+---
+
+## OCR Result
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| extracted_text | Text |
+| confidence | Decimal |
+| language | String |
+
+---
+
+# 9. Recovery Module
+
+## Recommendation
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| recommendation_type | Enum |
+| confidence | Decimal |
+| explanation | Text |
+
+---
+
+## Recovery Action
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| action | Enum |
+| approved_by | UUID |
+| approved_at | Timestamp |
+| remarks | Text |
+
+---
+
+## Repair Order
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| technician | UUID |
+| estimated_completion | Date |
+| status | Enum |
+
+---
+
+# 10. Inventory Module
+
+## Inventory Item
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| sku | String |
+| quantity | Integer |
+| condition | Enum |
+| availability | Enum |
+
+---
+
+## Inventory Movement
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| movement_type | Enum |
+| quantity | Integer |
+| source_location | String |
+| destination_location | String |
+
+---
+
+# 11. Reporting Module
+
+## Report
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| report_name | String |
+| report_type | Enum |
+| generated_at | Timestamp |
+| generated_by | UUID |
+
+---
+
+# 12. Notification Module
+
+## Notification
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| title | String |
+| message | Text |
+| type | Enum |
+| is_read | Boolean |
+
+---
+
+# 13. Audit Module
+
+## Audit Log
+
+### Attributes
+
+| Field | Type |
+|--------|------|
+| module | String |
+| action | String |
+| entity | String |
+| entity_id | UUID |
+| performed_by | UUID |
+| performed_at | Timestamp |
+| ip_address | String |
+
+Audit records are immutable.
+
+---
+
+# 14. High-Level Entity Relationships
+
+```text
+User
+ ├── Role
+ ├── Session
+ └── Audit Log
+
+Warehouse
+ └── Return
+      └── Garment
+           └── Inspection
+                ├── Inspection Images
+                ├── Defects
+                ├── OCR Result
+                ├── AI Prediction
+                │     ├── Bounding Boxes
+                │     └── Recommendation
+                └── Recovery Action
+                      ├── Repair Order
+                      └── Inventory Item
+                            └── Inventory Movement
+```
+
+---
+
+# 15. Future Entities
+
+The following entities are reserved for future releases.
+
+- Vendor
+- Shipment
+- Purchase Order
+- RFID Tag
+- Camera Device
+- AI Model Registry
+- Dataset
+- Warehouse Zone
+- Maintenance Ticket
+- ERP Sync Log
+
+---
+
+# 16. Related Documents
+
+- 02_DOMAIN_MODEL.md
+- 03_SYSTEM_ARCHITECTURE.md
+- 08_DATABASE_DESIGN.md
+- 10_API_STANDARDS.md
+
+---
+
+# End of Document

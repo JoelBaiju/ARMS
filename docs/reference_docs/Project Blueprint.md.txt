@@ -1,0 +1,637 @@
+# ARMS - Project Blueprint
+
+**Document:** 01_PROJECT_BLUEPRINT.md  
+**Project:** Artefact Recovery Management System (ARMS)  
+**Version:** 1.0  
+**Status:** Approved  
+**Owner:** Architecture Team  
+**Last Updated:** July 2026
+
+---
+
+# 1. Purpose
+
+This document serves as the constitutional blueprint of the ARMS project.
+
+It establishes the project's vision, architecture, guiding principles, technology stack, development philosophy, and high-level system organization.
+
+This document intentionally avoids implementation-specific details such as database schemas, API specifications, authentication rules, and AI algorithms. Those are maintained in dedicated architecture documents.
+
+This blueprint should remain stable throughout the lifetime of the project.
+
+---
+
+# 2. Relationship with the SRS
+
+The project documentation is divided into two layers.
+
+## Software Requirements Specification (SRS)
+
+The SRS defines:
+
+- What the system must do
+- Functional requirements
+- Non-functional requirements
+- Business requirements
+- User requirements
+
+The SRS does **not** define implementation.
+
+---
+
+## Project Blueprint
+
+The Blueprint defines:
+
+- How the system will be organized
+- Technology decisions
+- Architectural decisions
+- Development principles
+- Module boundaries
+- Project structure
+
+The Blueprint does **not** replace the SRS.
+
+Instead, it translates the SRS into an implementation strategy.
+
+---
+
+# 3. Project Vision
+
+Develop an AI-powered reverse logistics platform that enables organizations to efficiently inspect, classify, recover, repair, recycle, and track returned garments through an intelligent warehouse workflow.
+
+The platform combines modern web technologies with computer vision and machine learning to reduce manual effort while improving recovery quality and operational visibility.
+
+---
+
+# 4. Project Objectives
+
+The primary objectives of ARMS are:
+
+- Reduce manual inspection time
+- Increase inspection consistency
+- Improve defect detection accuracy
+- Increase garment recovery rate
+- Reduce unnecessary waste
+- Improve warehouse productivity
+- Maintain complete traceability
+- Generate actionable business analytics
+- Support continuous AI improvement
+- Build a scalable enterprise platform
+
+---
+
+# 5. Project Scope
+
+The first release of ARMS includes:
+
+- Return receiving
+- Barcode scanning
+- Image capture
+- OCR processing
+- AI-based defect detection
+- Human inspection workflow
+- Recovery recommendations
+- Repair workflow
+- Inventory updates
+- Reporting
+- Analytics
+- Audit trail
+- Administration
+
+Future releases may include:
+
+- ERP Integration
+- Vendor Portal
+- Mobile Applications
+- AI Model Training Portal
+- IoT Device Integration
+- RFID Tracking
+- Predictive Analytics
+
+---
+
+# 6. Technology Stack
+
+## Frontend
+
+- Next.js
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- React Query
+- Zustand
+- React Hook Form
+- Zod
+
+---
+
+## Backend
+
+- FastAPI
+- SQLAlchemy
+- Alembic
+- PostgreSQL
+- Pydantic
+
+---
+
+## Artificial Intelligence
+
+- OpenCV
+- YOLO
+- PaddleOCR
+- NumPy
+- Florence (Future)
+- Qwen Vision (Future)
+
+---
+
+## Infrastructure
+
+Deployment architecture is intentionally excluded from this document and will be defined separately.
+
+---
+
+# 7. High-Level Architecture
+
+The ARMS platform follows a layered architecture.
+
+```
+
+Presentation Layer
+
+↓
+
+Business Layer
+
+↓
+
+AI Processing Layer
+
+↓
+
+Data Access Layer
+
+↓
+
+Database
+
+```
+
+Each layer has a single responsibility.
+
+### Presentation Layer
+
+Responsible for:
+
+- User Interface
+- Forms
+- Dashboard
+- User Interaction
+
+The presentation layer never contains business logic.
+
+---
+
+### Business Layer
+
+Responsible for:
+
+- Business rules
+- Validation
+- Workflow execution
+- Coordination between modules
+
+---
+
+### AI Processing Layer
+
+Responsible for:
+
+- OCR
+- Image preprocessing
+- Defect detection
+- Classification
+- Recommendation generation
+
+The AI layer never communicates directly with the frontend.
+
+---
+
+### Data Layer
+
+Responsible for:
+
+- Database operations
+- Persistence
+- Transactions
+- Repository implementations
+
+---
+
+# 8. Architectural Principles
+
+ARMS follows the following architectural principles.
+
+## Modular Monolith
+
+The system shall initially be implemented as a modular monolith.
+
+Each module owns:
+
+- APIs
+- Services
+- Schemas
+- Models
+- Business Rules
+
+Modules communicate through service interfaces.
+
+Direct cross-module database manipulation is prohibited.
+
+---
+
+## Separation of Concerns
+
+Each component has exactly one responsibility.
+
+Business logic shall never exist inside:
+
+- API routes
+- React components
+- Database models
+
+---
+
+## API First
+
+Every business capability shall be exposed through APIs.
+
+The frontend must consume the same APIs that external clients would consume.
+
+---
+
+## AI as a Service Layer
+
+AI is an internal service.
+
+Business workflows request AI predictions.
+
+The AI layer never controls business decisions directly.
+
+Human validation remains the final authority whenever required.
+
+---
+
+## Extensibility
+
+The architecture shall support:
+
+- New AI models
+- New warehouse workflows
+- Additional recovery strategies
+- New report types
+- ERP integrations
+
+without requiring major architectural changes.
+
+---
+
+# 9. System Modules
+
+The project is divided into the following major modules.
+
+1. Identity & Access Management (IAM)
+2. Returns Management
+3. Receiving & Intake
+4. Inspection Management
+5. AI Analysis Engine
+6. Recovery Management
+7. Repair Management
+8. Inventory Management
+9. Reporting & Analytics
+10. Notification Service
+11. Audit & Compliance
+12. Administration
+13. System Configuration
+
+Each module is documented independently.
+
+---
+
+# 10. High-Level Business Workflow
+
+```
+
+Returned Garment
+
+↓
+
+Receive Return
+
+↓
+
+Scan Barcode
+
+↓
+
+Capture Images
+
+↓
+
+OCR Processing
+
+↓
+
+AI Analysis
+
+↓
+
+Human Inspection
+
+↓
+
+Recovery Recommendation
+
+↓
+
+Approve Recovery Action
+
+↓
+
+Repair / Repack / Recycle / Reject
+
+↓
+
+Inventory Update
+
+↓
+
+Reporting & Analytics
+
+```
+
+---
+
+# 11. Core Business Entities
+
+The system revolves around the following primary entities.
+
+- User
+- Role
+- Permission
+- Garment
+- Return
+- Inspection
+- Inspection Image
+- Defect
+- Defect Type
+- Recommendation
+- Recovery Action
+- Repair Order
+- Inventory Item
+- Warehouse
+- Notification
+- Report
+- Audit Log
+
+Detailed entity definitions are maintained in the Domain Model document.
+
+---
+
+# 12. Project Structure
+
+```
+
+arms/
+
+backend/
+
+frontend/
+
+docs/
+
+scripts/
+
+datasets/
+
+tests/
+
+```
+
+---
+
+## Backend
+
+```
+
+backend/
+
+app/
+
+api/
+
+core/
+
+models/
+
+schemas/
+
+repositories/
+
+services/
+
+middleware/
+
+ai/
+
+workflows/
+
+utils/
+
+```
+
+---
+
+## Frontend
+
+```
+
+frontend/
+
+app/
+
+components/
+
+hooks/
+
+services/
+
+store/
+
+types/
+
+utils/
+
+styles/
+
+```
+
+---
+
+## AI
+
+```
+
+ai/
+
+preprocessing/
+
+barcode/
+
+ocr/
+
+garment_detection/
+
+defect_detection/
+
+classification/
+
+recommendation/
+
+confidence/
+
+pipelines/
+
+models/
+
+```
+
+---
+
+# 13. Development Principles
+
+The following rules apply throughout the project.
+
+- Business logic belongs only inside services.
+- Routes only coordinate requests.
+- Repositories perform database operations.
+- Models represent persistence only.
+- Schemas define API contracts.
+- Frontend never implements business rules.
+- Every module owns its own responsibilities.
+- Shared functionality belongs inside common utilities.
+- Every feature must be documented.
+- Every feature must be testable.
+
+---
+
+# 14. Development Roadmap
+
+## Phase 1
+
+Project Foundation
+
+- Project setup
+- IAM
+- Dashboard
+- Base architecture
+
+---
+
+## Phase 2
+
+Receiving
+
+- Returns
+- Barcode
+- Camera
+- Image upload
+
+---
+
+## Phase 3
+
+Inspection
+
+- Defect management
+- AI pipeline
+- Human review
+
+---
+
+## Phase 4
+
+Recovery
+
+- Repair workflow
+- Inventory
+- Recovery actions
+
+---
+
+## Phase 5
+
+Reporting
+
+- Reports
+- Analytics
+- Administration
+
+---
+
+## Phase 6
+
+Optimization
+
+- Performance
+- Caching
+- Advanced AI
+- Future integrations
+
+---
+
+# 15. Documentation Structure
+
+The ARMS documentation is intentionally divided into focused documents.
+
+| Document | Purpose |
+|----------|---------|
+| 01_PROJECT_BLUEPRINT.md | Project constitution |
+| 02_DOMAIN_MODEL.md | Business entities |
+| 03_SYSTEM_ARCHITECTURE.md | Technical architecture |
+| 04_IAM.md | Authentication & Authorization |
+| 05_DATABASE_DESIGN.md | Database design |
+| 06_API_STANDARDS.md | REST API standards |
+| 07_BACKEND_ARCHITECTURE.md | FastAPI architecture |
+| 08_FRONTEND_ARCHITECTURE.md | Next.js architecture |
+| 09_AI_PIPELINE.md | AI workflows |
+| 10_WORKFLOWS.md | Business workflows |
+| 11_CODING_STANDARDS.md | Coding conventions |
+| 12_TESTING_STRATEGY.md | Testing approach |
+| 13_DEPLOYMENT.md | Infrastructure & deployment |
+| 14_PROJECT_ROADMAP.md | Future enhancements |
+| 15_GLOSSARY.md | Terminology |
+
+Each document is self-contained and references this blueprint where necessary.
+
+---
+
+# 16. Success Criteria
+
+The project is considered complete when:
+
+- All SRS requirements are implemented.
+- All core business workflows are operational.
+- AI-assisted inspection is functioning.
+- Recovery workflows are complete.
+- Reporting and analytics are available.
+- Audit trails are maintained.
+- Test coverage meets project standards.
+- Documentation is complete and up to date.
+- The architecture remains modular, maintainable, and extensible.
+
+---
+
+# End of Document

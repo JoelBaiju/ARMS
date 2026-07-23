@@ -1,0 +1,699 @@
+# ARMS - System Architecture
+
+**Document:** 03_SYSTEM_ARCHITECTURE.md  
+**Project:** Artefact Recovery Management System (ARMS)  
+**Version:** 1.0  
+**Status:** Approved
+
+---
+
+# 1. Purpose
+
+This document defines the technical architecture of the ARMS platform.
+
+It establishes the architectural patterns, module boundaries, communication rules, dependency principles, and coding architecture that every developer and AI agent must follow.
+
+This document is the authoritative reference for implementing the system.
+
+---
+
+# 2. Architectural Goals
+
+The architecture has been designed to achieve the following goals.
+
+- High maintainability
+- High scalability
+- Modular design
+- Clear separation of concerns
+- Testability
+- AI extensibility
+- Enterprise readiness
+- Future microservice compatibility
+
+---
+
+# 3. Architectural Style
+
+The system follows a **Modular Monolith Architecture**.
+
+```
+                ARMS Platform
+
+        +-------------------------+
+        |      Frontend           |
+        +-------------------------+
+                    │
+                    ▼
+        +-------------------------+
+        |       FastAPI API       |
+        +-------------------------+
+                    │
+                    ▼
+        +-------------------------+
+        |    Business Services    |
+        +-------------------------+
+                    │
+        ┌───────────┼────────────┐
+        ▼           ▼            ▼
+   AI Engine    Repositories   Workflows
+        │                         │
+        └─────────────┬───────────┘
+                      ▼
+              PostgreSQL Database
+```
+
+---
+
+# 4. Layered Architecture
+
+The application is divided into five logical layers.
+
+```
+Presentation Layer
+
+↓
+
+API Layer
+
+↓
+
+Business Layer
+
+↓
+
+Infrastructure Layer
+
+↓
+
+Persistence Layer
+```
+
+Every request must pass through these layers.
+
+---
+
+# 5. Layer Responsibilities
+
+## Presentation Layer
+
+Responsible for:
+
+- UI
+- Forms
+- Dashboard
+- User interaction
+- API consumption
+
+Must never contain:
+
+- SQL
+- AI logic
+- Business rules
+
+---
+
+## API Layer
+
+Responsible for:
+
+- Routing
+- Authentication
+- Request validation
+- Response formatting
+
+Must never contain:
+
+- Business logic
+- Database queries
+
+Routes should only call services.
+
+---
+
+## Business Layer
+
+Responsible for:
+
+- Business rules
+- Workflow execution
+- Validation
+- Coordination
+
+This is the heart of the application.
+
+Every business decision belongs here.
+
+---
+
+## Infrastructure Layer
+
+Responsible for:
+
+- AI
+- External APIs
+- Storage
+- Email
+- Background jobs
+- OCR
+- Computer Vision
+
+Infrastructure provides services.
+
+It does not define business rules.
+
+---
+
+## Persistence Layer
+
+Responsible for:
+
+- SQLAlchemy Models
+- Repositories
+- Transactions
+- Database access
+
+No business decisions belong here.
+
+---
+
+# 6. Module Architecture
+
+Every module follows exactly the same internal structure.
+
+```
+module/
+
+api/
+schemas/
+models/
+repositories/
+services/
+exceptions/
+validators/
+constants/
+```
+
+Every module is self-contained.
+
+---
+
+# 7. Dependency Rules
+
+Allowed dependencies
+
+```
+API
+
+↓
+
+Service
+
+↓
+
+Repository
+
+↓
+
+Database
+```
+
+Forbidden dependencies
+
+```
+Repository
+
+×
+
+Service
+
+×
+
+API
+```
+
+Repositories never call services.
+
+Models never call repositories.
+
+Schemas never call services.
+
+Routes never query databases.
+
+---
+
+# 8. Module Communication
+
+Modules communicate through services only.
+
+Example
+
+```
+Inspection Service
+
+↓
+
+Inventory Service
+
+↓
+
+Notification Service
+```
+
+Never
+
+```
+Inspection Repository
+
+↓
+
+Inventory Repository
+```
+
+Modules must never manipulate another module's database models directly.
+
+---
+
+# 9. Request Lifecycle
+
+Every HTTP request follows the same lifecycle.
+
+```
+Client
+
+↓
+
+API Route
+
+↓
+
+Authentication
+
+↓
+
+Validation
+
+↓
+
+Service
+
+↓
+
+Repository
+
+↓
+
+Database
+
+↓
+
+Repository
+
+↓
+
+Service
+
+↓
+
+Response Schema
+
+↓
+
+Client
+```
+
+No shortcuts are permitted.
+
+---
+
+# 10. Repository Pattern
+
+Repositories are responsible only for data access.
+
+Responsibilities
+
+- Create
+- Read
+- Update
+- Delete
+- Queries
+- Transactions
+
+Repositories must not contain:
+
+- Business rules
+- Validation
+- AI
+- Notifications
+
+---
+
+# 11. Service Layer Pattern
+
+Services implement all business logic.
+
+Responsibilities
+
+- Validation
+- Workflow execution
+- Coordination
+- Domain rules
+- Calling AI
+- Calling repositories
+- Calling notifications
+
+If a feature contains business logic, it belongs here.
+
+---
+
+# 12. AI Architecture
+
+The AI system is implemented as an internal service layer.
+
+```
+Image
+
+↓
+
+Preprocessing
+
+↓
+
+Barcode Detection
+
+↓
+
+OCR
+
+↓
+
+Garment Detection
+
+↓
+
+Defect Detection
+
+↓
+
+Classification
+
+↓
+
+Confidence Scoring
+
+↓
+
+Recommendation
+
+↓
+
+Business Service
+```
+
+The AI Engine never updates the database directly.
+
+It only returns structured predictions.
+
+Business services decide what to do with them.
+
+---
+
+# 13. Workflow Engine
+
+Business workflows are isolated from APIs.
+
+Example
+
+```
+Receive Garment
+
+↓
+
+Inspection Workflow
+
+↓
+
+AI Analysis
+
+↓
+
+Human Validation
+
+↓
+
+Recovery Workflow
+
+↓
+
+Inventory Workflow
+```
+
+Workflows coordinate multiple services.
+
+---
+
+# 14. Background Processing
+
+Long-running tasks execute asynchronously.
+
+Examples
+
+- AI Processing
+- OCR
+- Image Compression
+- Report Generation
+- Email
+- Notifications
+
+Background workers should never expose APIs directly.
+
+---
+
+# 15. Error Handling Architecture
+
+Errors propagate upward.
+
+```
+Repository
+
+↓
+
+Service
+
+↓
+
+API
+
+↓
+
+Client
+```
+
+Repositories raise technical exceptions.
+
+Services convert them into business exceptions.
+
+API converts business exceptions into HTTP responses.
+
+---
+
+# 16. Logging Architecture
+
+Every important operation generates structured logs.
+
+Examples
+
+- Login
+- Logout
+- Inspection Started
+- AI Prediction
+- Recommendation Override
+- Repair Complete
+- Inventory Movement
+- Permission Change
+
+Logs must be structured.
+
+No print statements in production code.
+
+---
+
+# 17. Validation Strategy
+
+Validation occurs at multiple layers.
+
+```
+Client Validation
+
+↓
+
+API Validation
+
+↓
+
+Business Validation
+
+↓
+
+Database Constraints
+```
+
+Each layer validates only what it owns.
+
+---
+
+# 18. Configuration Management
+
+Configuration must never be hardcoded.
+
+Use:
+
+- Environment variables
+- Configuration files
+- Constants
+
+Examples
+
+- Database URLs
+- AI model paths
+- JWT secrets
+- Storage locations
+
+---
+
+# 19. Transaction Strategy
+
+One business operation should execute within one transaction whenever possible.
+
+Example
+
+```
+Create Inspection
+
+↓
+
+Save Images
+
+↓
+
+Run AI
+
+↓
+
+Save Prediction
+
+↓
+
+Create Recommendation
+
+↓
+
+Commit
+```
+
+If any critical step fails, the transaction should be rolled back where appropriate.
+
+---
+
+# 20. Scalability Strategy
+
+Although ARMS begins as a Modular Monolith, every module should be designed so it can be extracted into an independent microservice in the future.
+
+Modules must avoid unnecessary coupling.
+
+---
+
+# 21. Design Principles
+
+The project follows these software engineering principles.
+
+## SOLID
+
+- Single Responsibility Principle
+- Open/Closed Principle
+- Liskov Substitution Principle
+- Interface Segregation Principle
+- Dependency Inversion Principle
+
+---
+
+## DRY
+
+Avoid duplicate business logic.
+
+Extract reusable functionality into shared services or utilities.
+
+---
+
+## KISS
+
+Keep implementations simple.
+
+Avoid unnecessary abstraction.
+
+---
+
+## YAGNI
+
+Do not build features before they are required.
+
+Design for extension, not premature complexity.
+
+---
+
+# 22. Architecture Rules
+
+The following rules are mandatory.
+
+✓ Routes never contain business logic.
+
+✓ Services own all business rules.
+
+✓ Repositories only access the database.
+
+✓ AI never writes to the database.
+
+✓ Frontend never contains business rules.
+
+✓ Modules communicate only through services.
+
+✓ Shared utilities remain stateless.
+
+✓ Every feature must be testable.
+
+✓ Every module owns its data.
+
+✓ Every public interface must be documented.
+
+---
+
+# 23. Architecture Decision Records (ADR)
+
+Significant architectural decisions should be recorded as Architecture Decision Records (ADRs).
+
+Each ADR should include:
+
+- Decision
+- Context
+- Alternatives Considered
+- Consequences
+- Date
+- Author
+
+This provides historical context for future maintainers.
+
+---
+
+# 24. Related Documents
+
+- 01_PROJECT_BLUEPRINT.md
+- 02_DOMAIN_MODEL.md
+- 04_IAM.md
+- 05_DATABASE_DESIGN.md
+- 06_API_STANDARDS.md
+- 07_BACKEND_ARCHITECTURE.md
+- 08_FRONTEND_ARCHITECTURE.md
+- 09_AI_PIPELINE.md
+
+---
+
+# End of Document

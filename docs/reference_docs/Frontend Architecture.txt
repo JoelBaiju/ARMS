@@ -1,0 +1,534 @@
+# ARMS - Frontend Architecture
+
+**Document:** 07_FRONTEND_ARCHITECTURE.md  
+**Project:** Artefact Recovery Management System (ARMS)  
+**Version:** 1.0  
+**Status:** Approved
+
+---
+
+# 1. Purpose
+
+This document defines the frontend architecture for the ARMS platform.
+
+It establishes the structure, design principles, routing strategy, state management, UI standards, API communication, and frontend development guidelines.
+
+All frontend development must follow this document.
+
+---
+
+# 2. Objectives
+
+The frontend architecture is designed to provide:
+
+- Modular UI
+- Excellent User Experience
+- Responsive Design
+- Reusable Components
+- Strong Type Safety
+- High Performance
+- Accessibility
+- Scalability
+
+---
+
+# 3. Technology Stack
+
+| Technology | Purpose |
+|------------|---------|
+| Next.js | Frontend Framework |
+| TypeScript | Type Safety |
+| Tailwind CSS | Styling |
+| shadcn/ui | UI Components |
+| React Query (TanStack Query) | Server State |
+| Zustand | Global State |
+| React Hook Form | Forms |
+| Zod | Validation |
+| Axios | API Client |
+| Framer Motion | Animations |
+
+---
+
+# 4. Frontend Folder Structure
+
+```text
+frontend/
+
+app/
+
+components/
+
+features/
+
+hooks/
+
+layouts/
+
+lib/
+
+providers/
+
+services/
+
+store/
+
+styles/
+
+types/
+
+utils/
+
+constants/
+
+assets/
+
+public/
+```
+
+---
+
+# 5. Feature-Based Organization
+
+Each business feature owns its UI.
+
+```text
+features/
+
+inspection/
+
+components/
+
+hooks/
+
+services/
+
+types/
+
+pages/
+
+inventory/
+
+returns/
+
+recovery/
+```
+
+Business logic should remain inside its feature.
+
+---
+
+# 6. Component Structure
+
+Components are categorized into:
+
+## UI Components
+
+Reusable visual elements.
+
+Examples
+
+- Button
+- Card
+- Badge
+- Table
+- Dialog
+
+---
+
+## Shared Components
+
+Reusable application components.
+
+Examples
+
+- Header
+- Sidebar
+- Navbar
+- Loader
+- Pagination
+
+---
+
+## Feature Components
+
+Business-specific components.
+
+Examples
+
+- InspectionForm
+- BarcodeScanner
+- RecoveryDecisionCard
+- InventoryMovementTable
+
+---
+
+# 7. Routing Strategy
+
+Use the Next.js App Router.
+
+Example
+
+```text
+/
+
+dashboard
+
+returns
+
+returns/[id]
+
+inspection
+
+inspection/[id]
+
+inventory
+
+reports
+
+settings
+```
+
+Protected routes require authentication.
+
+---
+
+# 8. Layout Architecture
+
+Layouts provide consistent structure.
+
+Examples
+
+Root Layout
+
+Authenticated Layout
+
+Dashboard Layout
+
+Public Layout
+
+Authentication Layout
+
+---
+
+# 9. State Management
+
+The application uses two types of state.
+
+## Server State
+
+Managed using React Query.
+
+Examples
+
+- Users
+- Returns
+- Inventory
+- Reports
+
+---
+
+## Client State
+
+Managed using Zustand.
+
+Examples
+
+- Theme
+- Sidebar
+- Filters
+- Current Warehouse
+- Selected Images
+
+---
+
+# 10. API Communication
+
+All API requests go through a centralized service layer.
+
+```text
+Component
+
+↓
+
+Service
+
+↓
+
+Axios Client
+
+↓
+
+FastAPI Backend
+```
+
+Components never call Axios directly.
+
+---
+
+# 11. Authentication Flow
+
+```text
+Login
+
+↓
+
+Receive JWT
+
+↓
+
+Store Token
+
+↓
+
+Load User
+
+↓
+
+Load Permissions
+
+↓
+
+Render Dashboard
+```
+
+Authentication state is maintained globally.
+
+---
+
+# 12. Authorization
+
+The frontend hides UI based on permissions.
+
+Examples
+
+- Hide Delete Button
+- Hide Settings
+- Disable Approval Actions
+
+Important
+
+Authorization must always be enforced on the backend as well.
+
+---
+
+# 13. Form Management
+
+All forms use
+
+- React Hook Form
+- Zod Validation
+
+Validation occurs before API submission.
+
+---
+
+# 14. Styling Standards
+
+Tailwind CSS is the primary styling system.
+
+Guidelines
+
+- Utility-first approach
+- Consistent spacing
+- Responsive layouts
+- Reusable classes
+- Design tokens
+
+Avoid inline styles.
+
+---
+
+# 15. Responsive Design
+
+Support
+
+- Desktop
+- Tablet
+- Mobile
+
+The warehouse workflow is optimized primarily for desktop while maintaining usability on tablets.
+
+---
+
+# 16. Error Handling
+
+Display user-friendly error messages.
+
+Examples
+
+- Network Error
+- Permission Denied
+- Validation Error
+- AI Processing Failed
+
+Avoid exposing technical details.
+
+---
+
+# 17. Loading States
+
+Every asynchronous operation should display an appropriate loading indicator.
+
+Examples
+
+- Skeleton Loader
+- Spinner
+- Progress Bar
+- Placeholder Cards
+
+---
+
+# 18. Empty States
+
+Every list view should provide meaningful empty states.
+
+Examples
+
+- No Returns Found
+- No Inventory
+- No Reports Available
+
+Include guidance for the user where appropriate.
+
+---
+
+# 19. Notifications
+
+System notifications include
+
+- Success
+- Warning
+- Error
+- Information
+
+Notifications should be concise and actionable.
+
+---
+
+# 20. File Upload
+
+Supported uploads include
+
+- Inspection Images
+- Garment Photos
+- CSV Imports
+- Reports
+
+Requirements
+
+- File validation
+- Size limits
+- Progress indicator
+- Preview before upload
+
+---
+
+# 21. Image Handling
+
+Images should support
+
+- Preview
+- Zoom
+- Rotate
+- Fullscreen
+- Lazy Loading
+
+Image optimization should occur automatically where possible.
+
+---
+
+# 22. Dashboard Design
+
+Dashboards should display
+
+- KPIs
+- Charts
+- Recent Activity
+- Pending Tasks
+- AI Statistics
+- Inventory Overview
+
+Data should refresh automatically where appropriate.
+
+---
+
+# 23. Accessibility
+
+The application should comply with WCAG guidelines.
+
+Requirements
+
+- Keyboard Navigation
+- Focus Indicators
+- Screen Reader Support
+- Sufficient Color Contrast
+- Semantic HTML
+
+---
+
+# 24. Performance Guidelines
+
+Optimize
+
+- Lazy Loading
+- Dynamic Imports
+- Code Splitting
+- Image Optimization
+- Memoization
+- Query Caching
+
+Avoid unnecessary re-renders.
+
+---
+
+# 25. Testing
+
+Frontend testing includes
+
+- Component Tests
+- Hook Tests
+- Integration Tests
+- End-to-End Tests
+
+Critical workflows should be covered by automated tests.
+
+---
+
+# 26. Coding Guidelines
+
+- Prefer functional components.
+- Use TypeScript for all files.
+- Keep components focused on a single responsibility.
+- Extract reusable logic into hooks.
+- Avoid prop drilling by using context or global state when appropriate.
+- Keep presentation separate from business logic.
+
+---
+
+# 27. Future Enhancements
+
+Planned frontend improvements
+
+- Progressive Web App (PWA)
+- Offline Support
+- Push Notifications
+- Multi-language Support
+- Dark Mode
+- Real-time Dashboard Updates
+- Barcode Scanner Integration
+- Camera Integration
+
+---
+
+# 28. Related Documents
+
+- 01_PROJECT_BLUEPRINT.md
+- 03_SYSTEM_ARCHITECTURE.md
+- 05_CODING_STANDARDS.md
+- 06_BACKEND_ARCHITECTURE.md
+- 08_DATABASE_DESIGN.md
+- 09_API_STANDARDS.md
+
+---
+
+# End of Document

@@ -1,0 +1,546 @@
+# ARMS - Coding Standards
+
+**Document:** 05_CODING_STANDARDS.md  
+**Project:** Artefact Recovery Management System (ARMS)  
+**Version:** 1.0  
+**Status:** Approved
+
+---
+
+# 1. Purpose
+
+This document defines the coding standards, conventions, and best practices for the ARMS project.
+
+Every developer and AI coding agent must follow these standards when contributing to the project.
+
+The objective is to ensure:
+
+- Consistency
+- Readability
+- Maintainability
+- Scalability
+- Testability
+
+These standards apply to every module of the application.
+
+---
+
+# 2. General Principles
+
+Every piece of code should be:
+
+- Simple
+- Readable
+- Modular
+- Reusable
+- Predictable
+- Testable
+
+Always prefer clarity over cleverness.
+
+---
+
+# 3. Software Engineering Principles
+
+The following principles are mandatory.
+
+## SOLID
+
+Follow all SOLID principles.
+
+- Single Responsibility
+- Open Closed
+- Liskov Substitution
+- Interface Segregation
+- Dependency Inversion
+
+---
+
+## DRY
+
+Don't Repeat Yourself.
+
+Duplicate business logic is prohibited.
+
+Extract reusable functionality into shared components.
+
+---
+
+## KISS
+
+Keep It Simple.
+
+Avoid unnecessary abstractions.
+
+---
+
+## YAGNI
+
+Do not implement features before they are required.
+
+---
+
+# 4. Naming Conventions
+
+Names must clearly describe their purpose.
+
+Good
+
+```python
+InspectionService
+
+InventoryRepository
+
+CreateInspectionRequest
+
+RecoveryRecommendation
+```
+
+Bad
+
+```python
+Service1
+
+Temp
+
+Data
+
+Manager2
+
+ABC
+```
+
+---
+
+# 5. File Naming
+
+Python
+
+snake_case.py
+
+Examples
+
+inspection_service.py
+
+inventory_repository.py
+
+barcode_scanner.py
+
+---
+
+React
+
+PascalCase.tsx
+
+Examples
+
+InspectionCard.tsx
+
+InventoryTable.tsx
+
+BarcodeScanner.tsx
+
+---
+
+# 6. Variable Naming
+
+Use descriptive names.
+
+Good
+
+```python
+inspection_result
+
+current_inventory
+
+detected_defects
+
+confidence_score
+```
+
+Avoid
+
+```python
+a
+
+x
+
+temp
+
+obj
+
+value1
+```
+
+---
+
+# 7. Function Design
+
+Functions should:
+
+- Do one thing
+- Have one responsibility
+- Be short
+- Be readable
+
+Prefer
+
+```python
+create_inspection()
+
+validate_barcode()
+
+generate_recommendation()
+```
+
+Avoid
+
+```python
+process_everything()
+```
+
+---
+
+# 8. Class Design
+
+Every class should have a single responsibility.
+
+Example
+
+InspectionService
+
+Responsible only for inspection logic.
+
+Do not mix:
+
+- Inventory
+- Notifications
+- Reporting
+
+inside the same class.
+
+---
+
+# 9. Module Responsibilities
+
+Every module owns its own business logic.
+
+Modules should never modify another module's internal state directly.
+
+Communication happens only through services.
+
+---
+
+# 10. API Routes
+
+Routes should only:
+
+- Authenticate
+- Validate input
+- Call services
+- Return responses
+
+Routes must never:
+
+- Query the database
+- Execute AI
+- Implement business logic
+
+---
+
+# 11. Services
+
+Services contain all business logic.
+
+Responsibilities
+
+- Validation
+- Workflow execution
+- Coordination
+- Business rules
+
+Services may call:
+
+- Repositories
+- AI Engine
+- Notification Service
+
+---
+
+# 12. Repositories
+
+Repositories only access the database.
+
+Repositories may:
+
+- Create
+- Read
+- Update
+- Delete
+- Query
+
+Repositories must never:
+
+- Validate business rules
+- Send emails
+- Call AI
+- Call APIs
+
+---
+
+# 13. Schemas
+
+Schemas define API contracts.
+
+Responsibilities
+
+- Input validation
+- Output serialization
+- Documentation
+
+Schemas should never contain business logic.
+
+---
+
+# 14. Models
+
+Models represent persistence only.
+
+Models should not contain:
+
+- Business rules
+- API logic
+- Workflow logic
+
+---
+
+# 15. Constants
+
+Magic values are prohibited.
+
+Bad
+
+```python
+if confidence > 0.75:
+```
+
+Good
+
+```python
+MIN_CONFIDENCE_SCORE = 0.75
+```
+
+---
+
+# 16. Error Handling
+
+Raise meaningful exceptions.
+
+Good
+
+```python
+InspectionNotFoundError
+
+InvalidBarcodeError
+
+PermissionDeniedError
+```
+
+Avoid
+
+```python
+Exception()
+
+ValueError()
+
+print("Something went wrong")
+```
+
+---
+
+# 17. Logging
+
+Use structured logging.
+
+Log
+
+- User ID
+- Request ID
+- Module
+- Event
+- Timestamp
+
+Never log
+
+- Passwords
+- Tokens
+- Secrets
+
+---
+
+# 18. Comments
+
+Write code that explains itself.
+
+Use comments only when necessary.
+
+Good comments explain **why**.
+
+Avoid comments explaining **what** obvious code does.
+
+---
+
+# 19. Type Hints
+
+All public functions must use type hints.
+
+Example
+
+```python
+def create_inspection(
+    request: CreateInspectionRequest
+) -> InspectionResponse:
+```
+
+---
+
+# 20. Dependency Injection
+
+Dependencies should be injected.
+
+Avoid creating services inside services.
+
+Good
+
+```python
+InspectionService(
+    repository,
+    ai_service,
+    notification_service
+)
+```
+
+---
+
+# 21. Asynchronous Code
+
+Use async only for:
+
+- Database
+- File IO
+- Network
+- AI inference
+- External APIs
+
+Avoid async for CPU-only operations.
+
+---
+
+# 22. Testing Rules
+
+Every service should be independently testable.
+
+Unit tests should not require:
+
+- Database
+- Network
+- External APIs
+
+Mock external dependencies.
+
+---
+
+# 23. Code Review Checklist
+
+Before merging code, verify:
+
+✓ Naming is clear
+
+✓ Single Responsibility
+
+✓ No duplicated logic
+
+✓ Type hints added
+
+✓ Tests written
+
+✓ Documentation updated
+
+✓ No hardcoded secrets
+
+✓ No debug code
+
+✓ Logging included
+
+✓ Error handling complete
+
+---
+
+# 24. Prohibited Practices
+
+The following are not allowed.
+
+❌ Business logic in routes
+
+❌ SQL inside services
+
+❌ Direct repository-to-repository communication
+
+❌ Circular dependencies
+
+❌ Hardcoded credentials
+
+❌ Global mutable state
+
+❌ Large utility classes
+
+❌ Copy-paste implementations
+
+❌ God classes
+
+❌ God functions
+
+---
+
+# 25. AI Coding Guidelines
+
+When generating code, AI agents must:
+
+- Prefer readability over brevity.
+- Reuse existing services instead of duplicating logic.
+- Respect module boundaries.
+- Generate complete type hints.
+- Follow repository and service patterns.
+- Avoid introducing new dependencies without approval.
+- Update documentation when introducing new public APIs or modules.
+
+---
+
+# 26. Definition of Done
+
+A feature is complete only when:
+
+- Business logic is implemented.
+- Unit tests pass.
+- API documentation is updated.
+- Logging is included.
+- Error handling is complete.
+- Code follows project conventions.
+- Documentation is updated.
+- Review checklist passes.
+
+---
+
+# 27. Related Documents
+
+- 01_PROJECT_BLUEPRINT.md
+- 02_DOMAIN_MODEL.md
+- 03_SYSTEM_ARCHITECTURE.md
+- 04_IAM.md
+- 06_BACKEND_ARCHITECTURE.md
+- 08_DATABASE_DESIGN.md
+- 09_API_STANDARDS.md
+
+---
+
+# End of Document

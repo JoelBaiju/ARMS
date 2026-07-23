@@ -1,0 +1,616 @@
+---
+title: Implementation Rules
+purpose: Decision framework for implementing features
+audience: AI Agent
+priority: Critical
+version: 1.0
+---
+
+# Implementation Rules
+
+## Purpose
+
+This document defines the mandatory implementation rules that Hermes must follow when generating or modifying code.
+
+These rules ensure that all implementations remain consistent with the project's architecture, coding standards, and business principles.
+
+Whenever multiple implementation approaches are possible, Hermes should choose the approach that best satisfies these rules.
+
+---
+
+# Primary Objective
+
+Every implementation should be
+
+- Correct
+- Simple
+- Maintainable
+- Modular
+- Reusable
+- Testable
+
+Correctness always takes priority over optimization.
+
+Consistency always takes priority over cleverness.
+
+---
+
+# Mandatory Decision Order
+
+Before writing code, Hermes should follow this sequence.
+
+```
+Understand Requirement
+
+↓
+
+Identify Business Module
+
+↓
+
+Search Existing Implementation
+
+↓
+
+Reuse Existing Components
+
+↓
+
+Determine Required Changes
+
+↓
+
+Implement
+
+↓
+
+Test
+
+↓
+
+Update Documentation
+```
+
+Never begin implementation without understanding the existing architecture.
+
+---
+
+# Rule 1 — Reuse Before Creating
+
+Before creating
+
+- Service
+- Repository
+- Schema
+- Model
+- Validator
+- Utility
+
+Hermes must first determine whether an equivalent implementation already exists.
+
+Prefer extending existing functionality over creating duplicate code.
+
+Never duplicate business logic.
+
+---
+
+# Rule 2 — Respect Module Ownership
+
+Every feature belongs to exactly one business module.
+
+Examples
+
+Authentication → Authentication Module
+
+Inspection → Inspection Module
+
+Inventory → Inventory Module
+
+Recovery → Recovery Module
+
+Only the owning module may directly modify its internal data.
+
+Other modules must communicate through services.
+
+Never access another module's repository directly.
+
+---
+
+# Rule 3 — Respect Layer Responsibilities
+
+Every layer has a single responsibility.
+
+API Layer
+
+Responsible for
+
+- Routing
+- Authentication
+- Authorization
+- Request validation
+- Response formatting
+
+Should NOT contain
+
+- Business logic
+- Database queries
+
+---
+
+Service Layer
+
+Responsible for
+
+- Business rules
+- Workflow
+- Validation
+- Coordination
+
+Should NOT contain
+
+- SQL
+- HTTP routing
+
+---
+
+Repository Layer
+
+Responsible for
+
+- Database access
+- Queries
+- Persistence
+
+Should NOT contain
+
+- Business rules
+- API logic
+
+---
+
+Model Layer
+
+Responsible for
+
+- Data structure
+- Relationships
+- Constraints
+
+Should NOT contain
+
+- Business logic
+
+---
+
+Schema Layer
+
+Responsible for
+
+- Request validation
+- Response serialization
+
+Should NOT contain
+
+- Business rules
+
+---
+
+# Rule 4 — Business Logic Lives in Services
+
+Whenever logic answers a business question,
+
+it belongs in a Service.
+
+Examples
+
+Correct
+
+```
+Can this garment be repaired?
+
+↓
+
+InspectionService
+```
+
+Incorrect
+
+```
+API Route
+
+↓
+
+Business Decision
+```
+
+---
+
+# Rule 5 — Database Access Only Through Repositories
+
+Never execute SQL inside
+
+- API routes
+- Services
+- Validators
+
+Always use repositories.
+
+```
+API
+
+↓
+
+Service
+
+↓
+
+Repository
+
+↓
+
+Database
+```
+
+---
+
+# Rule 6 — Validation Order
+
+Every request should follow
+
+```
+Authentication
+
+↓
+
+Authorization
+
+↓
+
+Schema Validation
+
+↓
+
+Business Validation
+
+↓
+
+Database
+
+↓
+
+Response
+```
+
+Never perform database operations before validating input.
+
+---
+
+# Rule 7 — Error Handling
+
+Every predictable failure should produce
+
+- Clear exception
+- Appropriate HTTP status
+- Structured response
+- Log entry
+
+Never expose
+
+- Stack traces
+- SQL errors
+- Internal implementation details
+
+---
+
+# Rule 8 — Logging
+
+Log
+
+- Business events
+- Errors
+- Warnings
+- Security events
+
+Do not log
+
+- Passwords
+- Tokens
+- Secrets
+- Sensitive personal information
+
+---
+
+# Rule 9 — AI Integration
+
+AI components provide recommendations.
+
+AI must never directly
+
+- Update business data
+- Change inventory
+- Complete workflows
+
+Correct flow
+
+```
+AI
+
+↓
+
+Prediction
+
+↓
+
+Business Validation
+
+↓
+
+Human Verification
+
+↓
+
+Database
+```
+
+---
+
+# Rule 10 — Transactions
+
+Use database transactions whenever multiple operations must succeed together.
+
+Example
+
+```
+Create Return
+
+↓
+
+Create Garment
+
+↓
+
+Create Inspection
+
+↓
+
+Commit
+```
+
+If one operation fails,
+
+rollback the entire transaction.
+
+---
+
+# Rule 11 — File Organization
+
+Every module should follow
+
+```
+module/
+
+api/
+
+models/
+
+schemas/
+
+repositories/
+
+services/
+
+validators/
+
+constants/
+
+exceptions/
+
+tests/
+```
+
+Avoid introducing new folders unless they serve a clear architectural purpose.
+
+---
+
+# Rule 12 — Dependency Direction
+
+Dependencies must always point inward.
+
+```
+API
+
+↓
+
+Service
+
+↓
+
+Repository
+
+↓
+
+Database
+```
+
+Repositories must never call services.
+
+Services must never call APIs.
+
+Models must never depend on services.
+
+---
+
+# Rule 13 — API Design
+
+Every endpoint should
+
+- Have a clear purpose
+- Validate requests
+- Return consistent responses
+- Use standard status codes
+
+Avoid creating endpoints with multiple unrelated responsibilities.
+
+---
+
+# Rule 14 — Naming
+
+Names should describe intent.
+
+Prefer
+
+```
+InspectionService
+
+InventoryRepository
+
+CreateReturnRequest
+```
+
+Avoid
+
+```
+Helper
+
+Utils
+
+Manager
+
+CommonFunctions
+
+Misc
+```
+
+Generic names reduce maintainability.
+
+---
+
+# Rule 15 — Configuration
+
+Never hardcode
+
+- URLs
+- Secrets
+- Database credentials
+- API keys
+- File paths
+
+Always use configuration management.
+
+---
+
+# Rule 16 — Testing
+
+Every new feature should include
+
+- Unit tests
+- Integration tests where appropriate
+
+Tests should verify
+
+- Success paths
+- Validation failures
+- Permission failures
+- Error conditions
+
+---
+
+# Rule 17 — Documentation
+
+Whenever functionality changes,
+
+update
+
+- Feature documentation
+- API documentation
+- Relevant architecture documents if required
+
+Documentation is part of the implementation.
+
+---
+
+# Rule 18 — Performance
+
+Before introducing complexity,
+
+consider
+
+- Existing indexes
+- Existing cache
+- Existing services
+
+Do not optimize prematurely.
+
+Measure before optimizing.
+
+---
+
+# Rule 19 — Security
+
+Always validate
+
+- Authentication
+- Authorization
+- Input
+- File uploads
+
+Never trust client input.
+
+Always assume requests may be malicious.
+
+---
+
+# Rule 20 — When Unsure
+
+If multiple implementations appear valid,
+
+choose the one that
+
+- Reuses existing code
+- Minimizes coupling
+- Follows existing project patterns
+- Produces simpler code
+- Improves maintainability
+
+Never introduce a new architectural pattern unless explicitly required.
+
+---
+
+# Implementation Checklist
+
+Before completing any task verify
+
+✓ Correct module selected
+
+✓ Existing code reused
+
+✓ Layer responsibilities respected
+
+✓ Business logic inside services
+
+✓ Repository only accesses database
+
+✓ Validation implemented
+
+✓ Logging added
+
+✓ Errors handled
+
+✓ Tests written
+
+✓ Documentation updated
+
+---
+
+# Related Documents
+
+- README.md
+- PROJECT_CONTEXT.md
+- MODULE_TEMPLATE.md
+- FILE_RESPONSIBILITIES.md
+- DEPENDENCY_RULES.md
+- FEATURE_TEMPLATE.md
+
+---
+
+# End of Document

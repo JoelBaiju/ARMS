@@ -1,0 +1,38 @@
+# Python
+backend/.venv/
+**/__pycache__/
+*.py[cod]
+*.pyo
+
+# Node
+frontend/node_modules/
+node_modules/
+
+# Next.js
+frontend/.next/
+.next/
+
+# Environment
+.env
+.env.*
+
+# Logs
+*.log
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python build
+*.egg-info/
+dist/
+build/
+
+# YOLO
+runs/
+
+# Model weights (optional)
+*.pt

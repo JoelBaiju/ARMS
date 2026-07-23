@@ -1,0 +1,478 @@
+---
+title: Project Context
+purpose: High-level project understanding for AI agents
+audience: AI Agent
+priority: Critical
+version: 1.0
+---
+
+# Project Context
+
+## Purpose
+
+This document provides Hermes with a concise understanding of the ARMS platform.
+
+Before implementing any feature, Hermes should read this document to understand the project's business domain, architecture, technology stack, design philosophy, and implementation constraints.
+
+This document intentionally summarizes the project. It is **not** a replacement for the detailed architecture documents.
+
+---
+
+# Project Overview
+
+Project Name
+
+Artefact Recovery Management System (ARMS)
+
+Project Type
+
+AI-powered Reverse Logistics Platform
+
+Primary Goal
+
+To automate the inspection, classification, recovery, and inventory management of returned garments using computer vision and artificial intelligence.
+
+---
+
+# Business Problem
+
+Garment manufacturers and retailers receive thousands of returned products every day.
+
+Manual inspection is
+
+- Slow
+- Expensive
+- Inconsistent
+- Difficult to scale
+
+ARMS assists warehouse operators by automatically inspecting garments and recommending the appropriate recovery action.
+
+---
+
+# Core Business Flow
+
+Every garment follows this lifecycle.
+
+```
+Return Received
+
+↓
+
+Barcode Scan
+
+↓
+
+Image Capture
+
+↓
+
+AI Inspection
+
+↓
+
+Human Verification
+
+↓
+
+Recovery Decision
+
+↓
+
+Inventory Update
+
+↓
+
+Reporting
+```
+
+This lifecycle should remain consistent across implementations.
+
+---
+
+# Primary Users
+
+The system supports multiple user roles.
+
+Examples
+
+- Administrator
+- Warehouse Operator
+- Quality Inspector
+- Repair Technician
+- Supervisor
+- Inventory Manager
+
+Authorization is role and permission based.
+
+---
+
+# Core Business Modules
+
+The application is organized into independent business modules.
+
+Current modules include
+
+- Authentication
+- Users
+- Warehouse
+- Returns
+- Garments
+- Inspection
+- AI
+- Recovery
+- Inventory
+- Reports
+- Notifications
+- Audit
+
+Every new feature belongs to one of these modules.
+
+---
+
+# Architecture Style
+
+The project follows a **Modular Monolith** architecture.
+
+Characteristics
+
+- Shared codebase
+- Independent business modules
+- Strong module boundaries
+- Shared infrastructure
+- Centralized authentication
+
+Do not introduce microservice patterns unless explicitly requested.
+
+---
+
+# Layered Architecture
+
+Every request follows the same path.
+
+```
+API
+
+↓
+
+Schema
+
+↓
+
+Service
+
+↓
+
+Repository
+
+↓
+
+Database
+```
+
+Responsibilities
+
+API
+
+- Request handling
+- Authentication
+- Authorization
+- Response generation
+
+Service
+
+- Business logic
+- Workflow coordination
+- Validation
+
+Repository
+
+- Database operations only
+
+Database
+
+- Persistent storage
+
+---
+
+# AI Architecture
+
+Artificial Intelligence is a supporting subsystem.
+
+Current AI capabilities
+
+- Barcode Detection
+- OCR
+- Garment Classification
+- Defect Detection
+- Recovery Recommendation
+
+AI should never directly modify business data.
+
+Instead
+
+```
+AI
+
+↓
+
+Prediction
+
+↓
+
+Business Validation
+
+↓
+
+Human Verification
+
+↓
+
+Database Update
+```
+
+Business decisions always remain under application control.
+
+---
+
+# Technology Stack
+
+Backend
+
+- FastAPI
+- SQLAlchemy
+- Alembic
+- PostgreSQL
+
+Frontend
+
+- Next.js
+- TypeScript
+- Tailwind CSS
+- React Query
+- Zustand
+
+Infrastructure
+
+- Docker
+- Redis
+- Celery
+
+AI
+
+- OpenCV
+- OCR Engine
+- Detection Models
+
+---
+
+# Project Design Philosophy
+
+The project prioritizes
+
+- Simplicity
+- Maintainability
+- Readability
+- Testability
+- Scalability
+
+Avoid clever or overly abstract solutions.
+
+---
+
+# Business Rules
+
+General rules
+
+- Every important action generates an audit log.
+- Business logic belongs inside services.
+- Repositories never implement business rules.
+- AI predictions may be overridden by humans.
+- Soft deletes are preferred over hard deletes.
+- UUIDs are used as primary keys.
+- UTC timestamps are used throughout the system.
+
+---
+
+# Module Independence
+
+Modules communicate through services.
+
+Avoid
+
+```
+Module A
+
+↓
+
+Direct Database Access
+
+↓
+
+Module B
+```
+
+Preferred
+
+```
+Module A
+
+↓
+
+Service
+
+↓
+
+Module B Service
+
+↓
+
+Repository
+```
+
+Maintain loose coupling between modules.
+
+---
+
+# Code Generation Rules
+
+When generating code
+
+Always
+
+- Follow existing project conventions.
+- Reuse existing services.
+- Reuse existing schemas.
+- Reuse existing repositories.
+- Add type hints.
+- Write meaningful logging.
+- Handle errors gracefully.
+- Add tests for new functionality.
+
+Never
+
+- Duplicate business logic.
+- Introduce unnecessary dependencies.
+- Create utility classes for unrelated functionality.
+- Bypass service layers.
+- Embed business rules inside API routes.
+
+---
+
+# Expected Folder Structure
+
+Each business module follows the same pattern.
+
+```
+module/
+
+api/
+
+schemas/
+
+models/
+
+repositories/
+
+services/
+
+validators/
+
+constants/
+
+exceptions/
+
+tests/
+```
+
+Maintain this structure consistently.
+
+---
+
+# Development Workflow
+
+Every implementation should follow this sequence.
+
+```
+Understand Requirement
+
+↓
+
+Identify Business Module
+
+↓
+
+Identify Existing Components
+
+↓
+
+Implement
+
+↓
+
+Test
+
+↓
+
+Document
+```
+
+Avoid implementing before understanding the surrounding module.
+
+---
+
+# Decision Priority
+
+When making implementation decisions, use the following order.
+
+1. SRS
+2. Architecture Documents
+3. Hermes Documents
+4. Existing Project Patterns
+5. Task Instructions
+
+If two approaches are equally valid, choose the one that is more consistent with the existing codebase.
+
+---
+
+# Before Starting Any Task
+
+Hermes should ask itself
+
+- Which module owns this feature?
+- Does similar functionality already exist?
+- Which service should own this logic?
+- Which repository should access the data?
+- Does this require new permissions?
+- Does this affect workflows?
+- Does it require tests?
+- Does documentation need updating?
+
+---
+
+# Success Criteria
+
+A successful implementation is
+
+- Correct
+- Consistent
+- Modular
+- Tested
+- Documented
+- Maintainable
+
+Meeting project conventions is as important as implementing functionality.
+
+---
+
+# Related Documents
+
+- README.md
+- IMPLEMENTATION_RULES.md
+- MODULE_TEMPLATE.md
+- FEATURE_TEMPLATE.md
+- FILE_RESPONSIBILITIES.md
+- DEPENDENCY_RULES.md
+
+---
+
+# End of Document

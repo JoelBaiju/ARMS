@@ -1,0 +1,588 @@
+# ARMS - Operations Runbook
+
+**Document:** 15_OPERATIONS_RUNBOOK.md
+**Project:** Artefact Recovery Management System (ARMS)
+**Version:** 1.0
+**Status:** Approved
+
+---
+
+# 1. Purpose
+
+This runbook defines the operational procedures required to maintain the ARMS platform in production.
+
+It provides standardized procedures for monitoring, incident response, maintenance, troubleshooting, recovery, and routine operational tasks.
+
+The objective is to ensure high availability, operational consistency, and rapid incident resolution.
+
+---
+
+# 2. Scope
+
+This document covers
+
+- Production Operations
+- Monitoring
+- Incident Response
+- Backup & Recovery
+- Maintenance
+- Performance Tuning
+- AI Operations
+- Troubleshooting
+- Disaster Recovery
+
+---
+
+# 3. Operational Responsibilities
+
+## System Administrator
+
+Responsible for
+
+- Infrastructure
+- Servers
+- Databases
+- Storage
+- Networking
+
+---
+
+## DevOps Engineer
+
+Responsible for
+
+- CI/CD
+- Deployments
+- Monitoring
+- Scaling
+- Secrets Management
+
+---
+
+## AI Engineer
+
+Responsible for
+
+- AI Models
+- Model Deployment
+- Performance Monitoring
+- Dataset Management
+- Retraining
+
+---
+
+## Support Team
+
+Responsible for
+
+- User Issues
+- Incident Reporting
+- Initial Troubleshooting
+- Escalation
+
+---
+
+# 4. Daily Operational Checklist
+
+Verify
+
+✓ Application Online
+
+✓ API Health
+
+✓ Database Health
+
+✓ Redis Health
+
+✓ Worker Status
+
+✓ AI Services Running
+
+✓ Disk Usage
+
+✓ Backup Completed
+
+✓ SSL Certificate Valid
+
+✓ Queue Length Normal
+
+---
+
+# 5. Health Checks
+
+Every production service must expose health endpoints.
+
+Examples
+
+```
+GET /health
+
+GET /ready
+
+GET /live
+```
+
+Health checks should verify
+
+- Database Connectivity
+- Redis Connectivity
+- Storage Access
+- AI Service Availability
+
+---
+
+# 6. Monitoring Dashboard
+
+Monitor
+
+Infrastructure
+
+- CPU Usage
+- Memory Usage
+- Disk Usage
+- Network Traffic
+
+Application
+
+- Request Rate
+- Response Time
+- Error Rate
+- Active Users
+
+Database
+
+- Query Performance
+- Connections
+- Replication Status
+- Slow Queries
+
+AI
+
+- Queue Length
+- Inference Time
+- Model Errors
+- GPU Utilization
+
+---
+
+# 7. Log Management
+
+Centralize logs from
+
+- Frontend
+- Backend
+- Workers
+- AI Services
+- Database
+- Reverse Proxy
+
+Logs should include
+
+- Timestamp
+- Service
+- Request ID
+- Severity
+- Message
+
+Never log
+
+- Passwords
+- Tokens
+- API Secrets
+- Personally sensitive information unless required and protected
+
+---
+
+# 8. Incident Severity Levels
+
+## P1 - Critical
+
+Examples
+
+- Entire platform unavailable
+- Database failure
+- Data corruption
+- Security breach
+
+Target Response
+
+Immediate
+
+---
+
+## P2 - High
+
+Examples
+
+- AI unavailable
+- Authentication failure
+- Queue stopped
+- Worker crashes
+
+Target Response
+
+Within 30 minutes
+
+---
+
+## P3 - Medium
+
+Examples
+
+- Reporting issues
+- Notification failures
+- Performance degradation
+
+Target Response
+
+Within business hours
+
+---
+
+## P4 - Low
+
+Examples
+
+- UI defects
+- Minor configuration issues
+- Documentation updates
+
+Target Response
+
+Scheduled maintenance
+
+---
+
+# 9. Incident Response Workflow
+
+```
+Alert
+
+↓
+
+Incident Created
+
+↓
+
+Initial Assessment
+
+↓
+
+Assign Owner
+
+↓
+
+Investigate
+
+↓
+
+Mitigate
+
+↓
+
+Verify Recovery
+
+↓
+
+Close Incident
+
+↓
+
+Post-Incident Review
+```
+
+Every production incident should be documented.
+
+---
+
+# 10. Troubleshooting Guide
+
+## API Not Responding
+
+Check
+
+- Backend Service
+- Reverse Proxy
+- Network
+- Database Connectivity
+- Logs
+
+---
+
+## Database Slow
+
+Check
+
+- Active Queries
+- Missing Indexes
+- Connection Pool
+- CPU
+- Disk I/O
+
+---
+
+## Queue Growing
+
+Check
+
+- Worker Status
+- Redis
+- AI Service
+- Failed Jobs
+
+---
+
+## AI Predictions Failing
+
+Verify
+
+- Model Loaded
+- GPU Available
+- Storage Accessible
+- Dataset Available
+- Worker Logs
+
+---
+
+## Login Failure
+
+Verify
+
+- JWT Configuration
+- User Status
+- Database
+- Authentication Service
+
+---
+
+# 11. Backup Procedures
+
+Database
+
+- Daily Incremental
+- Weekly Full
+
+Storage
+
+- Versioned Object Storage
+
+Configuration
+
+- Secure Backup
+
+Verify backup integrity on a scheduled basis.
+
+---
+
+# 12. Restore Procedures
+
+Recovery order
+
+```
+Infrastructure
+
+↓
+
+Database
+
+↓
+
+Storage
+
+↓
+
+Backend
+
+↓
+
+Workers
+
+↓
+
+Frontend
+
+↓
+
+AI Services
+
+↓
+
+Validation
+```
+
+Validate system functionality after every restore.
+
+---
+
+# 13. Scheduled Maintenance
+
+Regular tasks
+
+- Dependency Updates
+- Security Patches
+- Database Optimization
+- Log Rotation
+- Cache Cleanup
+- Certificate Renewal
+
+Maintenance windows should be communicated in advance.
+
+---
+
+# 14. Capacity Management
+
+Monitor
+
+- CPU Trends
+- Memory Trends
+- Storage Growth
+- Database Growth
+- Queue Growth
+- User Growth
+
+Scale resources before capacity limits are reached.
+
+---
+
+# 15. AI Operations
+
+Routine tasks
+
+- Monitor Model Accuracy
+- Review Low-Confidence Predictions
+- Archive Old Models
+- Validate New Models
+- Update Datasets
+
+All model changes should be version-controlled and documented.
+
+---
+
+# 16. Security Operations
+
+Regularly verify
+
+- User Access
+- Role Assignments
+- Audit Logs
+- Failed Login Attempts
+- TLS Certificates
+- Dependency Vulnerabilities
+
+Security incidents should follow a defined response process.
+
+---
+
+# 17. Disaster Recovery
+
+Recovery priorities
+
+1. Restore Infrastructure
+2. Restore Database
+3. Restore Backend
+4. Restore Workers
+5. Restore AI Services
+6. Restore Frontend
+7. Validate Business Workflows
+
+Recovery objectives should be documented and reviewed periodically.
+
+---
+
+# 18. Performance Optimization
+
+Review
+
+- Slow Queries
+- API Latency
+- Worker Throughput
+- Cache Hit Rate
+- AI Inference Time
+
+Optimize based on measurable performance data.
+
+---
+
+# 19. Operational Metrics
+
+Track
+
+Business
+
+- Returns Processed
+- Garments Inspected
+- Recovery Decisions
+- Repair Completion Rate
+
+Technical
+
+- API Availability
+- Error Rate
+- Queue Time
+- AI Accuracy
+- Database Performance
+
+---
+
+# 20. Escalation Matrix
+
+| Issue | Primary Owner | Secondary Owner |
+|--------|---------------|-----------------|
+| Infrastructure | System Administrator | DevOps Engineer |
+| Backend API | Backend Team | Technical Lead |
+| Frontend | Frontend Team | Technical Lead |
+| Database | DBA / Backend Team | DevOps Engineer |
+| AI Models | AI Engineer | Technical Lead |
+| Security | Security Team | Engineering Manager |
+
+---
+
+# 21. Post-Incident Review
+
+Every major incident should document
+
+- Timeline
+- Root Cause
+- Customer Impact
+- Resolution
+- Preventive Actions
+- Follow-up Tasks
+
+The objective is continuous improvement rather than assigning blame.
+
+---
+
+# 22. Operational Checklist
+
+Before ending each operational shift verify
+
+✓ No unresolved critical incidents
+
+✓ Backups successful
+
+✓ Monitoring operational
+
+✓ Queue healthy
+
+✓ Database healthy
+
+✓ AI services healthy
+
+✓ Storage healthy
+
+✓ Security alerts reviewed
+
+✓ Documentation updated if procedures changed
+
+---
+
+# 23. Related Documents
+
+- 11_AI_PIPELINE.md
+- 13_TESTING_STRATEGY.md
+- 14_DEPLOYMENT.md
+- 16_PROJECT_ROADMAP.md
+
+---
+
+# End of Document

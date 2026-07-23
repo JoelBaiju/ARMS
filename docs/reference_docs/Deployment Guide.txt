@@ -1,0 +1,534 @@
+# ARMS - Deployment Guide
+
+**Document:** 14_DEPLOYMENT.md
+**Project:** Artefact Recovery Management System (ARMS)
+**Version:** 1.0
+**Status:** Approved
+
+---
+
+# 1. Purpose
+
+This document defines the deployment architecture and operational procedures for the ARMS platform.
+
+It covers infrastructure, environments, deployment workflow, configuration management, monitoring, rollback strategies, and release processes.
+
+All deployments must follow this guide to ensure consistency, reliability, and security.
+
+---
+
+# 2. Deployment Objectives
+
+The deployment process should provide
+
+- Repeatability
+- High Availability
+- Minimal Downtime
+- Security
+- Scalability
+- Observability
+- Rollback Capability
+
+---
+
+# 3. Deployment Architecture
+
+```
+                Users
+                  │
+                  ▼
+           Reverse Proxy
+             (Nginx)
+                  │
+     ┌────────────┴────────────┐
+     │                         │
+     ▼                         ▼
+Frontend (Next.js)      Backend (FastAPI)
+     │                         │
+     │                         ▼
+     │                    PostgreSQL
+     │                         │
+     │                         ▼
+     │                      Redis
+     │                         │
+     │                         ▼
+     │                   Celery Workers
+     │                         │
+     │                         ▼
+     └────────────► AI Services
+```
+
+Each component should be independently deployable where practical.
+
+---
+
+# 4. Infrastructure Components
+
+Application Layer
+
+- Next.js Frontend
+- FastAPI Backend
+
+Data Layer
+
+- PostgreSQL
+- Redis
+
+Processing Layer
+
+- Celery Workers
+- AI Inference Services
+
+Storage Layer
+
+- Object Storage (AWS S3 or equivalent)
+
+Gateway Layer
+
+- Nginx
+- HTTPS/TLS
+
+Monitoring Layer
+
+- Prometheus
+- Grafana
+- Centralized Logging
+
+---
+
+# 5. Deployment Environments
+
+## Development
+
+Purpose
+
+- Local development
+- Rapid iteration
+
+Characteristics
+
+- Debugging enabled
+- Local services
+- Sample datasets
+
+---
+
+## Testing
+
+Purpose
+
+- Automated testing
+- CI validation
+
+Characteristics
+
+- Ephemeral deployments
+- Test database
+- Mock external services where appropriate
+
+---
+
+## Staging
+
+Purpose
+
+- Pre-production validation
+
+Characteristics
+
+- Mirrors production
+- Production-like configuration
+- UAT and performance testing
+
+---
+
+## Production
+
+Purpose
+
+- Live customer operations
+
+Characteristics
+
+- High availability
+- Monitoring enabled
+- Secure configuration
+- Restricted administrative access
+
+---
+
+# 6. Environment Variables
+
+Configuration must be supplied through environment variables.
+
+Examples
+
+```
+DATABASE_URL
+
+REDIS_URL
+
+JWT_SECRET
+
+STORAGE_BUCKET
+
+AI_SERVICE_URL
+
+SMTP_HOST
+
+LOG_LEVEL
+```
+
+Secrets must never be committed to source control.
+
+---
+
+# 7. Containerization
+
+Every service should be containerized.
+
+Recommended containers
+
+- Frontend
+- Backend
+- Worker
+- Scheduler
+- PostgreSQL
+- Redis
+
+Containers should be immutable and versioned.
+
+---
+
+# 8. CI/CD Pipeline
+
+Deployment workflow
+
+```
+Developer Push
+
+↓
+
+Static Analysis
+
+↓
+
+Unit Tests
+
+↓
+
+Integration Tests
+
+↓
+
+Build Containers
+
+↓
+
+Publish Images
+
+↓
+
+Deploy to Staging
+
+↓
+
+Acceptance Testing
+
+↓
+
+Deploy to Production
+```
+
+Manual approval is recommended before production deployment.
+
+---
+
+# 9. Database Migrations
+
+Schema changes must use Alembic.
+
+Deployment order
+
+```
+Deploy Code
+
+↓
+
+Run Migrations
+
+↓
+
+Verify Migration
+
+↓
+
+Enable Features
+```
+
+Migrations must be backward compatible whenever possible.
+
+---
+
+# 10. Static Assets
+
+Static assets include
+
+- Frontend bundles
+- Images
+- Reports
+- Documentation
+
+Assets should be served efficiently using caching and a CDN where appropriate.
+
+---
+
+# 11. AI Model Deployment
+
+Model deployment process
+
+```
+Validate Model
+
+↓
+
+Register Version
+
+↓
+
+Deploy to AI Service
+
+↓
+
+Health Check
+
+↓
+
+Enable Traffic
+
+↓
+
+Monitor Performance
+```
+
+Maintain the ability to roll back to a previous model version.
+
+---
+
+# 12. Health Checks
+
+Every service should expose health endpoints.
+
+Examples
+
+```
+/health
+
+/ready
+
+/live
+```
+
+Health checks should verify dependencies where appropriate.
+
+---
+
+# 13. Logging
+
+All services should produce structured logs.
+
+Include
+
+- Timestamp
+- Service
+- Request ID
+- User ID (when applicable)
+- Severity
+- Message
+
+Logs should be centrally collected and retained according to operational policies.
+
+---
+
+# 14. Monitoring
+
+Monitor
+
+- CPU
+- Memory
+- Disk
+- API Latency
+- Error Rate
+- Queue Length
+- Database Connections
+- AI Inference Time
+
+Dashboards should provide both technical and business metrics.
+
+---
+
+# 15. Alerting
+
+Critical alerts
+
+- Service unavailable
+- Database unreachable
+- Queue backlog
+- AI inference failures
+- High error rate
+- Low disk space
+
+Alerts should be routed to the responsible operational team.
+
+---
+
+# 16. Backup Strategy
+
+Database
+
+- Daily incremental backups
+- Weekly full backups
+
+Object Storage
+
+- Versioning enabled
+- Periodic verification
+
+Configuration
+
+- Stored securely
+- Version controlled where appropriate
+
+Backup restoration should be tested regularly.
+
+---
+
+# 17. Rollback Strategy
+
+Rollback process
+
+```
+Detect Failure
+
+↓
+
+Pause Deployment
+
+↓
+
+Restore Previous Version
+
+↓
+
+Verify System
+
+↓
+
+Resume Operations
+```
+
+Rollback procedures should be documented and rehearsed.
+
+---
+
+# 18. Security
+
+Deployment security requirements
+
+- HTTPS only
+- TLS certificates
+- Firewall rules
+- Least-privilege access
+- Secret management
+- Image vulnerability scanning
+- Regular dependency updates
+
+---
+
+# 19. Scaling Strategy
+
+Frontend
+
+- Horizontal scaling
+
+Backend
+
+- Multiple API instances
+
+Workers
+
+- Scale based on queue depth
+
+Database
+
+- Read replicas (future)
+
+AI Services
+
+- GPU-enabled worker pools
+
+---
+
+# 20. Disaster Recovery
+
+Recovery priorities
+
+1. Restore database
+2. Restore application services
+3. Restore AI services
+4. Verify integrations
+5. Resume normal operations
+
+Recovery procedures should be tested periodically.
+
+---
+
+# 21. Release Process
+
+Each release should include
+
+- Version number
+- Release notes
+- Migration details
+- Rollback instructions
+- Known issues
+
+Releases should be traceable to source control.
+
+---
+
+# 22. Deployment Checklist
+
+Before deployment verify
+
+✓ Tests passed
+
+✓ Containers built
+
+✓ Environment variables configured
+
+✓ Database migrations reviewed
+
+✓ Backups completed
+
+✓ Monitoring enabled
+
+✓ Health checks operational
+
+✓ Rollback plan prepared
+
+✓ Release notes published
+
+---
+
+# 23. Related Documents
+
+- 06_BACKEND_ARCHITECTURE.md
+- 08_DATABASE_DESIGN.md
+- 11_AI_PIPELINE.md
+- 13_TESTING_STRATEGY.md
+- 15_OPERATIONS_RUNBOOK.md
+
+---
+
+# End of Document
