@@ -1,6 +1,50 @@
+import { Platform } from "react-native"
 import { getToken } from "./storage"
 
-const API_BASE_URL = "http://10.0.2.2:8000"
+const API_PORT = 8000
+
+// Pin the API host here for release builds, or to point at a staging server.
+// Leave empty in development so the host is detected automatically below.
+const API_BASE_URL_OVERRIDE = ""
+
+// In development, talk to whichever machine served the JS bundle. Metro serves
+// a physical device from the dev machine's LAN address, so this resolves to
+// e.g. http://192.168.1.121:8000 without anyone editing this file per machine.
+//
+// This replaced a hardcoded http://10.0.2.2:8000 -- that address is the Android
+// *emulator's* alias for the host machine and does not resolve on real
+// hardware, so every request failed silently on a device.
+//
+// Caveat: if you tunnel Metro over USB (`adb reverse tcp:8081 tcp:8081`) the
+// detected host is `localhost`, which on the device means the device itself.
+// Reverse the API port too: `adb reverse tcp:8000 tcp:8000`.
+function devServerHost() {
+  if (!__DEV__) return null
+  try {
+    const mod = require("react-native/Libraries/Core/Devtools/getDevServer")
+    const getDevServer = mod.default ?? mod
+    const { url, bundleLoadedFromServer } = getDevServer()
+    if (!bundleLoadedFromServer) return null
+    const match = /^https?:\/\/([^/:]+)/.exec(url)
+    return match ? match[1] : null
+  } catch {
+    return null
+  }
+}
+
+function resolveApiBaseUrl() {
+  if (API_BASE_URL_OVERRIDE) return API_BASE_URL_OVERRIDE
+
+  const host = devServerHost()
+  if (host) return `http://${host}:${API_PORT}`
+
+  // No dev server: a release build with the bundle embedded in the APK.
+  return Platform.OS === "android"
+    ? `http://10.0.2.2:${API_PORT}`
+    : `http://localhost:${API_PORT}`
+}
+
+const API_BASE_URL = resolveApiBaseUrl()
 const API_PREFIX = "/api/v1"
 
 function buildUrl(path) {
